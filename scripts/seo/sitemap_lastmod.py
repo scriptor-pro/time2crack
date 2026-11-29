@@ -15,6 +15,8 @@ content. Uncommitted content changes count as today.
 Usage (from the repository root):
     python3 -I scripts/seo/sitemap_lastmod.py           # rewrite sitemap.xml
     python3 -I scripts/seo/sitemap_lastmod.py --check   # exit 1 if stale
+    python3 -I scripts/seo/sitemap_lastmod.py --ref <sha> --paths a.html b.html
+        # check a commit, limited to some pages (pre-push hook)
 """
 import argparse
 import datetime
@@ -82,15 +84,19 @@ def git(*args):
     return subprocess.run(["git", *args], capture_output=True, text=True, check=True).stdout
 
 
-def content_date(path):
+def content_date(path, ref=None):
+    """Content date of `path` in the working tree, or in commit `ref` if given."""
     today = datetime.date.today().isoformat()
-    head = git("show", f"HEAD:{path}") if git("ls-files", path).strip() else None
-    work = Path(path).read_text(encoding="utf-8")
-    if head is None or fingerprint(work) != fingerprint(head):
-        return today
+    base = ref or "HEAD"
+    try:
+        committed = git("show", f"{base}:{path}")
+    except subprocess.CalledProcessError:
+        return today          # page not committed yet
+    if ref is None and fingerprint(Path(path).read_text(encoding="utf-8")) != fingerprint(committed):
+        return today          # uncommitted content change
     # --follow is not used: the site pages have never been renamed.
-    log = [l.split(" ", 1) for l in git("log", "--format=%H %cs", "--", path).splitlines()]
-    current = fingerprint(head)
+    log = [l.split(" ", 1) for l in git("log", "--format=%H %cs", base, "--", path).splitlines()]
+    current = fingerprint(committed)
     for i, (sha, date) in enumerate(log):
         if i + 1 == len(log):
             return date          # first version of the file
@@ -116,16 +122,25 @@ def loc_to_path(loc):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--check", action="store_true", help="report stale lastmod values, write nothing")
+    ap.add_argument("--ref", help="check the pages and sitemap.xml of this commit instead of the "
+                                  "working tree (implies --check); used by the pre-push hook")
+    ap.add_argument("--paths", nargs="*", help="only consider these page paths")
     args = ap.parse_args()
+    if args.ref:
+        args.check = True
 
     sm_path = Path("sitemap.xml")
-    sm = sm_path.read_text(encoding="utf-8")
+    sm = git("show", f"{args.ref}:sitemap.xml") if args.ref else sm_path.read_text(encoding="utf-8")
+    only = set(args.paths) if args.paths is not None else None
     entry = re.compile(r"(<url>\s*<loc>\s*([^<\s]+)\s*</loc>\s*)(?:<lastmod>[^<]*</lastmod>)?(\s*</url>)")
     changes = []
 
     def repl(m):
         loc = m.group(2)
-        date = content_date(loc_to_path(loc))
+        path = loc_to_path(loc)
+        if only is not None and path not in only:
+            return m.group(0)
+        date = content_date(path, args.ref)
         old = re.search(r"<lastmod>([^<]*)</lastmod>", m.group(0))
         if not old or old.group(1) != date:
             changes.append((loc, old.group(1) if old else None, date))

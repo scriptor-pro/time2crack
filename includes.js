@@ -356,9 +356,12 @@
     const isResults = pageName === 'results.html';
     if (pageName !== 'index.html' && !isResults) return;
 
+    const ctx = getPageContext();
+    // methode/index.html is not the home page: it has its own static h1
+    if (ctx.isMethodDir) return;
+
     const main = document.querySelector('main');
     if (!main || main.querySelector('.hero')) return;
-    const ctx = getPageContext();
 
     const { assetPrefix } = ctx;
     const hero = document.createElement('section');

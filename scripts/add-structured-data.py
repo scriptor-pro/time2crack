@@ -6,7 +6,7 @@ and writes one <script type="application/ld+json" id="ld-page"> block just
 before </head>. Running it again replaces the block, so it is safe to rerun
 after editing a page.
 
-Usage: python3 scripts/add-structured-data.py [--root .] [--check]
+Usage: python3 scripts/add-structured-data.py [--root .] [--check] [--only GLOB ...]
 """
 import argparse
 import json
@@ -156,6 +156,9 @@ def build(page, rel, lang_dir):
         node["mainEntity"] = {"@id": AUTHOR_ID}
         return [WEBSITE, AUTHOR, node, breadcrumb(trail)]
 
+    if rel == "privacy.html":
+        return [WEBSITE, AUTHOR, base_page(page, "WebPage"), breadcrumb(trail)]
+
     if rel in ("sources.html", "methode/index.html"):
         return [WEBSITE, AUTHOR, base_page(page, "CollectionPage"), breadcrumb(trail)]
 
@@ -193,7 +196,7 @@ def targets(root):
         lang_dir = root / lang if lang else root
         if not (lang_dir / "index.html").exists():
             continue
-        rels = ["index.html", "faq.html", "about.html", "sources.html", *ARTICLE_PAGES]
+        rels = ["index.html", "faq.html", "about.html", "sources.html", "privacy.html", *ARTICLE_PAGES]
         rels += sorted(f"methode/{p.name}" for p in (lang_dir / "methode").glob("*.html"))
         for rel in rels:
             path = lang_dir / rel
@@ -206,11 +209,15 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--root", default=".")
     ap.add_argument("--check", action="store_true", help="report pages that would change, write nothing")
+    ap.add_argument("--only", action="append", default=[], metavar="GLOB",
+                    help="only process pages matching this glob (repeatable), e.g. '*privacy.html'")
     args = ap.parse_args()
     root = Path(args.root).resolve()
 
     changed, skipped = [], []
     for path, rel, lang_dir in targets(root):
+        if args.only and not any(path.relative_to(root).match(g) for g in args.only):
+            continue
         page = Page(path)
         if not page.url:
             skipped.append(f"{path.relative_to(root)} (no canonical)")

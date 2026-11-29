@@ -1,0 +1,45 @@
+#!/bin/bash
+# Bloque le push si sitemap.xml a des <lastmod> périmés pour les pages dont le
+# contenu change dans les commits poussés (scripts/seo/sitemap_lastmod.py).
+#
+# Vérifie les commits poussés eux-mêmes (pas la copie de travail), et seulement
+# les pages .html qu'ils modifient : quelques secondes au plus.
+# Ne fait rien si le commit poussé n'a pas le script (autres branches/historiques).
+# Contournement ponctuel : git push --no-verify
+
+REMOTE="$1"
+ZERO=0000000000000000000000000000000000000000
+STATUS=0
+
+while read -r LOCAL_REF LOCAL_SHA REMOTE_REF REMOTE_SHA; do
+  # Suppression de branche distante : rien à vérifier.
+  [ "$LOCAL_SHA" = "$ZERO" ] && continue
+  # Branche sans le script (ex. historique chore/sync-pending-work) : on ignore.
+  git cat-file -e "$LOCAL_SHA:scripts/seo/sitemap_lastmod.py" 2>/dev/null || continue
+  git cat-file -e "$LOCAL_SHA:sitemap.xml" 2>/dev/null || continue
+
+  # Pages .html touchées par les commits qui ne sont encore sur aucune branche du remote.
+  mapfile -t PAGES < <(git log --format= --name-only --diff-filter=AM "$LOCAL_SHA" \
+                         --not --remotes="$REMOTE" -- '*.html' | sort -u | grep -v '^$')
+  [ ${#PAGES[@]} -eq 0 ] && continue
+
+  # Script tel qu'il est dans le commit poussé, pour rester cohérent avec lui.
+  OUT="$(git show "$LOCAL_SHA:scripts/seo/sitemap_lastmod.py" \
+         | python3 -I - --ref "$LOCAL_SHA" --paths "${PAGES[@]}" 2>&1)"
+  RC=$?
+  if [ $RC -eq 1 ]; then
+    echo "✘ sitemap.xml : <lastmod> périmés dans ${LOCAL_REF#refs/heads/} :" >&2
+    echo "$OUT" | sed 's/^/    /' >&2
+    echo "  → python3 -I scripts/seo/sitemap_lastmod.py && git commit -m 'chore(seo): update sitemap lastmod' sitemap.xml" >&2
+    echo "    puis relancer le push (ou git push --no-verify pour passer outre)." >&2
+    STATUS=1
+  elif [ $RC -ne 0 ]; then
+    # Erreur du script lui-même : on prévient sans bloquer.
+    echo "⚠ pre-push : vérification des lastmod impossible (${LOCAL_REF#refs/heads/}) :" >&2
+    echo "$OUT" | tail -5 | sed 's/^/    /' >&2
+  else
+    echo "✔ sitemap.xml : lastmod à jour (${#PAGES[@]} pages vérifiées)"
+  fi
+done
+
+exit $STATUS

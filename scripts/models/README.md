@@ -1,0 +1,40 @@
+# Entraînement des modèles PCFG / Markov
+
+Produit `data/calibration/pcfg-data<-xx>.json` et `markov-ngrams<-xx>.json`
+(lus par `core/rank/pcfg.js` et `core/rank/markov.js`).
+
+Les corpus ne sont pas versionnés : ils vivent dans `../CrackDate-data/`.
+
+## Sources par langue (entraînement du 2026-12-09)
+
+| Langue | Corpus | Pondération |
+|---|---|---|
+| en | RockYou withcount (SecLists `Leaked-Databases`) — 14,3 M distincts | comptes réels |
+| fr | Richelieu top 20 000 (SecLists `Language-Specific`, CC-BY-4.0, tarraschk/richelieu) | compte RockYou, 1 si absent |
+| es | SecLists `Spanish_common-usernames-and-passwords` + RockYou filtré (mot ≥ 5 lettres de `es.txt` absent de en/fr/nl/de) | compte RockYou, 1 si absent |
+| nl | SecLists `Dutch_common-pasword-list` (4,3 M) | compte RockYou, 1 si absent |
+
+de, it, pl, tr, pt : non réentraînés.
+
+## Reproduire
+
+```sh
+D=../CrackDate-data; export LC_ALL=C
+# 1. RockYou → "mdp\tcompte" trié
+awk '{ if (match($0, /^ *[0-9]+ /)) { c = substr($0, 1, RLENGTH-1) + 0; pw = substr($0, RLENGTH+1);
+       if (pw != "" && index(pw, "\t") == 0) print pw "\t" c } }' $D/raw/rockyou/rockyou-withcount.txt \
+  | sort -t$'\t' -k1,1 > $D/work/rockyou.sorted.tsv
+# 2. Liste de langue → jointure avec les comptes RockYou
+tr -d '\r' < LISTE.txt | awk 'length($0) > 0 && $0 !~ /^[ \t]+$/ && index($0, "\t") == 0' | sort -u > list.tmp
+join -t$'\t' -a1 -e 1 -o 0,2.2 list.tmp $D/work/rockyou.sorted.tsv > corpus.tsv
+# 3. (es) mots de passe RockYou contenant un mot espagnol
+node scripts/models/lang-filter.mjs --words data/wordlists/es.txt --exclude EXCLUSIONS.txt < rockyou.sorted.tsv
+# 4. Entraînement
+node --max-old-space-size=1800 scripts/models/train-models.mjs --corpus corpus.tsv --lang xx \
+  --out data/calibration --source "…" --pcfg-min 3 --trigram-min 20
+```
+
+Paramètres utilisés : en/nl `--pcfg-min 3 --trigram-min 20` ; es `2 / 2` ; fr `1 / 1` (petit corpus).
+
+Le modèle Markov est sensible à la casse (comme `rankMarkov()`), contrairement à
+l'ancien modèle anglais, entraîné en minuscules.

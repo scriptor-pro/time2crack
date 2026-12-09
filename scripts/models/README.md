@@ -13,9 +13,11 @@ Les corpus ne sont pas versionnés : ils vivent dans `../CrackDate-data/`.
 | fr | Richelieu top 20 000 (SecLists `Language-Specific`, CC-BY-4.0, tarraschk/richelieu) | compte RockYou, 1 si absent |
 | es | SecLists `Spanish_common-usernames-and-passwords` + RockYou filtré (mot ≥ 5 lettres de `es.txt` absent de en/fr/nl/de) | compte RockYou, 1 si absent |
 | nl | SecLists `Dutch_common-pasword-list` (4,3 M) | compte RockYou, 1 si absent |
+| de | SecLists `German_common-password-list` (1,83 M ; seule la tête est classée, la suite est mélangée) | compte RockYou, 1 si absent |
+| pl | SecLists `Polish-common-password-list` (CERT Polska, 1 M ; concaténation de blocs triés, contient des formes de dictionnaire) | compte RockYou, 1 si absent |
 | it | DailyQuiz.me (HashMob `resources/wordlists`, 6,1 M, site majoritairement italien), moins les mdp contenant un mot propre à `es.txt` | comptes reconstitués depuis l'ordre de popularité (`rank-to-counts.mjs`) |
 
-de, pl, tr, pt : non réentraînés.
+tr, pt : non réentraînés.
 
 ## Reproduire
 
@@ -38,7 +40,7 @@ node --max-old-space-size=1800 scripts/models/train-models.mjs --corpus corpus.t
   --out data/calibration --source "…" --pcfg-min 3 --trigram-min 20
 ```
 
-Paramètres utilisés : en/nl `--pcfg-min 3 --trigram-min 20` ; it `3 / 10` ; es `2 / 2` ; fr `1 / 1` (petit corpus).
+Paramètres utilisés : en/nl `--pcfg-min 3 --trigram-min 20` ; it `3 / 10` ; de/pl `3 / 5` ; es `2 / 2` ; fr `1 / 1` (petit corpus).
 
 ⚠️ Les wordlists `data/wordlists/*.txt` sont contaminées (mots de passe de toutes origines) : comme filtre de langue, seuls es et it donnent un résultat propre.
 

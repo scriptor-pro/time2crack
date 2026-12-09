@@ -177,7 +177,7 @@ export function rankPCFG(password, dictWords = null) {
   // Choix : FLOOR=20 = compromis (Weir et al. 2009, PCFG Password Cracking)
   //   - Squelettes communs (count > 100): confidence > 83% → confidence PCFG dominante
   //   - Squelettes rares (count = 5): confidence ≈ 20% → interpolation PCFG/brute
-  //   - Squelettes inconnus (count = 0): confidence = 0% → pur brute force
+  //   - Squelettes inconnus (count = 0): hors distribution → rank: null (cf. plus bas)
   //
   // Calibration : rockyou 1M (2026-04, scripts/train-pcfg.mjs)
   // Impact : ±1 ordre de grandeur de variation possible sur autre corpus
@@ -190,6 +190,15 @@ export function rankPCFG(password, dictWords = null) {
   const LAPLACE_ALPHA = 1.0;
   const vocabSize = Object.keys(DATA.skeletons).length;
   const skeletonCount = DATA.skeletons[skeleton] ?? 0;
+
+  // Squelette jamais observé dans le corpus : la grammaire n'apporte aucune
+  // information, l'estimation se réduirait à la force brute. On signale le
+  // squelette comme hors distribution (rank: null, même convention que Markov)
+  // plutôt que de présenter une « attaque PCFG » qui n'est que de la force brute.
+  if (skeletonCount === 0) {
+    return { rank: null, model: 'pcfg', skeleton, confidence: 0 };
+  }
+
   const smoothedCount = skeletonCount + LAPLACE_ALPHA;
   const smoothedTotal = DATA.skeleton_total + LAPLACE_ALPHA * vocabSize;
   const skelProb = smoothedCount / smoothedTotal;
@@ -202,14 +211,7 @@ export function rankPCFG(password, dictWords = null) {
   // Interpolation Bayésienne, sur les ordres de grandeur
   const confidence = skeletonCount / (skeletonCount + CONFIDENCE_FLOOR);
   const logPCFG = Math.min(logRankPCFG, logRankBrute);
-  let rankCombined = Math.pow(10, confidence * logPCFG + (1 - confidence) * logRankBrute);
-
-  // Pour les squelettes jamais observés (count=0), appliquer une pénalité très légère
-  // pour garantir que rankPCFG < rankBrute (plutôt que égal due aux arrondis).
-  // Pénalité: multiplier par 0.99 pour les unseen, 1.0 pour les observés.
-  if (skeletonCount === 0) {
-    rankCombined *= 0.99;
-  }
+  const rankCombined = Math.pow(10, confidence * logPCFG + (1 - confidence) * logRankBrute);
 
   return { rank: rankCombined, model: 'pcfg', skeleton, confidence };
 }

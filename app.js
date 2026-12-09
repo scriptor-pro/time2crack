@@ -679,7 +679,8 @@ const SECOND = 1,
   MONTH = 2592e3,
   YEAR = 31536e3,
   CENTURY = 100 * YEAR,
-  MILLENIUM = 1e3 * YEAR;
+  MILLENIUM = 1e3 * YEAR,
+  UNIVERSE_AGE = 138e8 * YEAR; // 13,8 milliards d'années
 // Forme du mot selon la langue : chaîne invariable, [singulier, pluriel] ou formes Intl.PluralRules
 function plural(e, t2) {
   if ("string" == typeof t2) return t2;
@@ -697,7 +698,7 @@ function formatNumber(e, digits = 1) {
 }
 function formatSeconds(e) {
   const o = t();
-  if (!isFinite(e) || e > 1e30) return o.overUniverse;
+  if (!isFinite(e) || e > UNIVERSE_AGE) return o.overUniverse;
   if (e < 1e-3) return o.underMs;
   if (e < 1) return `${formatNumber(1e3 * e, 0)} ms`;
   if (e < 60) return `${formatNumber(e)} s`;

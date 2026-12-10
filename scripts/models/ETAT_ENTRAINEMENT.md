@@ -1,6 +1,6 @@
 # État d'entraînement des modèles PCFG / Markov
 
-*Relevé le 2026-12-09 sur `feat/rtx5090`, à partir des fichiers de `data/calibration/` (it, de et pl mis à jour le même jour).*
+*Relevé le 2026-12-09 sur `feat/rtx5090`, à partir des fichiers de `data/calibration/` (it, de, pl, pt et Markov tr mis à jour le même jour).*
 
 | Langue | Date d'entraînement | Source | PCFG | Markov | État |
 |---|---|---|---|---|---|
@@ -11,16 +11,15 @@
 | **de** | 2026-12-09 | Liste allemande SecLists (1,83 M), pondérée par RockYou | ✅ 9 862 structures | ✅ sensible à la casse | **À jour** (fréquences RockYou : distribution tirée vers les mots de passe internationaux) |
 | **it** | 2026-12-09 | DailyQuiz.me (HashMob, 6,1 M, site majoritairement italien), moins les mots de passe espagnols ; fréquences reconstituées depuis l'ordre de popularité | ✅ 19 723 structures | ✅ sensible à la casse | **À jour** (population DailyQuiz : jeunes, surtout italiens, un peu d'anglais) |
 | **pl** | 2026-12-09 | Liste polonaise SecLists (CERT Polska, 1 M), pondérée par RockYou | ✅ 2 355 structures | ✅ sensible à la casse | **À jour** (la liste contient aussi des formes de dictionnaire) |
-| **tr** | inconnue | inconnue | ⚠️ 5 072 structures, la plus fréquente est D7 (chiffres) | ⚠️ minuscules | **Plausible mais petit** (463 000 mots de passe) et non documenté |
-| **pt** | inconnue | inconnue | ❌ format non reconnu, PCFG désactivé | ❌ format non reconnu | **Inutilisable** |
+| **tr** | PCFG : inconnue ; Markov : 2026-12-09 | PCFG : inconnue (463 000 mdp) ; Markov : RockYou filtré par les mots turcs de FrequencyWords (8 400 mdp) | ⚠️ 5 072 structures, non documenté (conservé : meilleur que le PCFG réentraîné, corpus 55× plus petit) | ✅ sensible à la casse | **Markov à jour, PCFG ancien** : RockYou compte peu d'utilisateurs turcs, corpus bruité (mots philippins ou anglais comme `kaykay`, `lonestar`) |
+| **pt** | 2026-12-09 | RockYou filtré : mdp contenant un mot portugais de FrequencyWords (pt + pt_br), absent de 13 autres langues (23 700 mdp) | ✅ 593 structures | ✅ sensible à la casse | **À jour, corpus petit**, surtout brésilien, un peu de bruit (`evanescence`, `digimon`) |
 
 **Légende**
 - « Structure » : squelette PCFG, par exemple `L8D1` = 8 lettres puis 1 chiffre (`password1`).
-- « Minuscules » : le modèle a été entraîné sans majuscules, alors que le moteur (`rankMarkov()`) tient compte de la casse. Les mots de passe qui contiennent des majuscules sont donc mal évalués dans ces langues.
 - « Pondéré par RockYou » : chaque mot de passe reçoit son nombre d'occurrences dans RockYou, ou 1 s'il n'y figure pas.
 
-## Sources possibles pour les langues restantes
+## Pistes d'amélioration
 
-- **pt, tr** : SecLists n'a que des listes de 150 mots de passe. La méthode qui marche le mieux est celle utilisée pour es : les mots de passe RockYou qui contiennent un mot de la langue, avec le filtre strict (mot absent des wordlists en/fr/nl/de).
+- **tr, pt** : une vraie fuite turque ou brésilienne donnerait un corpus bien plus grand que RockYou filtré.
 
 Procédure de réentraînement : voir [`README.md`](README.md).

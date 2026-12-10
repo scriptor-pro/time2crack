@@ -526,3 +526,40 @@ test('pipeline — P@ssw0rd123 n\'est pas évalué comme de la force brute', () 
   assert.notEqual(rank.best_attack, 'brute');
   assert.ok(rank.attack_rank < 1e12, `${rank.best_attack} ${Number(rank.attack_rank).toExponential(2)}`);
 });
+
+// --- Fuite HIBP : un mot de passe déjà fuité est dans les listes des attaquants ---
+
+test('estimateRank — hibpCount : un mot de passe fuité 3 196 fois n\'est plus en force brute', () => {
+  const words = new Set(['soleil']); // « troubador » absent (page fr)
+  const without = estimateRank('Tr0ub4dor&3', { dictWords: words, lang: 'fr' });
+  assert.equal(without.best_attack, 'brute');
+  const withHibp = estimateRank('Tr0ub4dor&3', { dictWords: words, lang: 'fr', hibpCount: 3196 });
+  assert.equal(withHibp.best_attack, 'dictionary');
+  assert.equal(withHibp.details.dictionary.source, 'hibp');
+  // Zipf calibré : rang ≈ 2e8 / occurrences ≈ 6,3e4
+  assert.ok(withHibp.attack_rank > 1e4 && withHibp.attack_rank < 1e6, `${withHibp.attack_rank}`);
+});
+
+test('estimateRank — hibpCount : plus un mot de passe est fréquent, plus son rang est bas', () => {
+  const r = (n) => estimateRank('zz9!Qx_unique', { hibpCount: n }).attack_rank;
+  assert.ok(r(1) > r(100) && r(100) > r(1e6));
+  assert.ok(r(2.1e8) >= 1 && r(2.1e8) < 10);
+  assert.ok(r(1) <= 1e9);
+});
+
+test('estimateRank — hibpCount absent ou nul : résultat inchangé', () => {
+  const words = new Set(['password']);
+  const base = estimateRank('P@ssw0rd123', { dictWords: words });
+  for (const hibpCount of [0, null, undefined]) {
+    const r = estimateRank('P@ssw0rd123', { dictWords: words, hibpCount });
+    assert.equal(r.attack_rank, base.attack_rank);
+    assert.equal(r.best_attack, base.best_attack);
+  }
+});
+
+test('estimateRank — hibpCount ne remplace pas un rang dictionnaire déjà meilleur', () => {
+  const words = new Set(['password']);
+  const base = estimateRank('password', { dictWords: words });
+  const r = estimateRank('password', { dictWords: words, hibpCount: 1 });
+  assert.equal(r.attack_rank, base.attack_rank);
+});

@@ -28,6 +28,7 @@ export { init as initPCFG,   isReady as isPCFGReady   } from './rank/pcfg.js';
  * @param {Set<string>|null} [options.dictWords]   - Wordlist de la langue active
  * @param {boolean}          [options.isHibpHit]   - Présent dans HIBP
  * @param {number|null}      [options.hibpRank]    - Rang HIBP si connu
+ * @param {number|null}      [options.hibpCount]   - Nombre d'occurrences dans HIBP
  * @param {string}           [options.profile]     - Profil d'attaquant (experienced par défaut)
  * @param {string}           [options.lang]        - Langue (fr, en, etc.) pour modèles Markov/PCFG
  *
@@ -48,6 +49,7 @@ export function calcCrackTime(password, options = {}) {
     dictWords   = null,
     isHibpHit   = false,
     hibpRank    = null,
+    hibpCount   = null,
     profile     = 'experienced',
     lang        = 'en',
   } = options;
@@ -63,7 +65,7 @@ export function calcCrackTime(password, options = {}) {
 
   // Couche 1 : estimation du rang de devinette
   const tRank0 = performance.now();
-  const rank = estimateRank(password, { dictWords, isHibpHit, hibpRank, looksPassphrase: context.looksPassphrase, hybridVuln: context.hybridVuln, kbPat: context.kbPat, dt: context.dt, dateResult: context.datePattern, lang });
+  const rank = estimateRank(password, { dictWords, isHibpHit, hibpRank, hibpCount, looksPassphrase: context.looksPassphrase, hybridVuln: context.hybridVuln, kbPat: context.kbPat, dt: context.dt, dateResult: context.datePattern, lang });
   const tRank1 = performance.now();
   const timeRank = tRank1 - tRank0;
 

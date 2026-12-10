@@ -568,6 +568,36 @@ function explainWhyNotApplicable(e, o, a) {
       return r.notApplicable;
   }
 }
+// Télécharge une wordlist (IndexedDB si possible) et renvoie ses mots (≥ 3 caractères)
+async function fetchWordlist(lang, onProgress = () => {}) {
+  const key = `dict_${lang}`,
+    cached = await cacheGet(key);
+  if (cached) return (console.log(`[Time2Crack] Dictionary loaded from IndexedDB for ${lang}`), cached);
+  const d = await fetch(`${basePath}data/wordlists/${lang}.txt.gz`);
+  if (!d.ok) throw new Error(`HTTP ${d.status}`);
+  onProgress(40);
+  const c = await d.arrayBuffer();
+  let l;
+  onProgress(55);
+  try {
+    l = await new Response(
+      ReadableStream.from([new Uint8Array(c)]).pipeThrough(new DecompressionStream("gzip")),
+    ).text();
+  } catch (t3) {
+    console.warn("[Time2Crack] DecompressionStream not supported, falling back to .txt");
+    const o2 = await fetch(`${basePath}data/wordlists/${lang}.txt`);
+    if (!o2.ok) throw new Error(`Fallback failed: HTTP ${o2.status}`);
+    l = await o2.text();
+  }
+  onProgress(70, true);
+  const words = l
+    .split("\n")
+    .map((e2) => e2.trim().toLowerCase())
+    .filter((e2) => e2.length >= 3);
+  await cachePut(key, words);
+  console.log(`[Time2Crack] Dictionary saved to IndexedDB for ${lang}`);
+  return words;
+}
 async function loadDictionary(e = AppConfig.lang) {
   const o = document.getElementById("dict-loader"),
     a = document.getElementById("dict-loader-progress"),
@@ -581,49 +611,22 @@ async function loadDictionary(e = AppConfig.lang) {
       (a.style.width = "10%"),
       (a.style.backgroundColor = "#27ae60"),
       (n.textContent = r.dictDownloading));
-    const t2 = `dict_${e}`,
-      i = await cacheGet(t2);
-    if (i) {
-      (console.log(`[Time2Crack] Dictionary loaded from IndexedDB for ${e}`), (a.style.width = "95%"));
-      const t3 = new Set(i);
-      return (
-        AppConfig.setDictionary(t3, e),
-        await new Promise((e2) => setTimeout(e2, 200)),
-        (a.style.width = "100%"),
-        (n.textContent = r.dictLoaded(t3.size.toLocaleString(r.locale))),
-        await new Promise((e2) => setTimeout(e2, 1e3)),
-        o.setAttribute("hidden", ""),
-        (a.style.width = "0%"),
-        void (AppConfig.dictLoading = false)
-      );
-    }
-    const s = `${e}.txt.gz`,
-      d = await fetch(`${basePath}data/wordlists/${s}`);
-    if (!d.ok) throw new Error(`HTTP ${d.status}`);
-    a.style.width = "40%";
-    const c = await d.arrayBuffer();
-    let l;
-    a.style.width = "55%";
-    try {
-      l = await new Response(
-        ReadableStream.from([new Uint8Array(c)]).pipeThrough(new DecompressionStream("gzip")),
-      ).text();
-    } catch (t3) {
-      console.warn("[Time2Crack] DecompressionStream not supported, falling back to .txt");
-      const o2 = await fetch(`${basePath}data/wordlists/${e}.txt`);
-      if (!o2.ok) throw new Error(`Fallback failed: HTTP ${o2.status}`);
-      l = await o2.text();
-    }
-    ((a.style.width = "70%"), (n.textContent = r.dictProcessing));
-    const u = l
-        .split("\n")
-        .map((e2) => e2.trim().toLowerCase())
-        .filter((e2) => e2.length >= 3),
-      m = new Set(u);
+    const progress = (pct, processing = false) => {
+      ((a.style.width = `${pct}%`), processing && (n.textContent = r.dictProcessing));
+    };
+    const m = new Set(await fetchWordlist(e, progress));
+    // Les mots anglais sont courants dans les mots de passe de toutes les langues
+    // (« troubador », « dragon », « sunshine ») : on ajoute la liste anglaise.
+    // Mots de 4 lettres ou plus seulement : les mots anglais de 3 lettres (« ooo », « cot »)
+    // feraient passer des suites aléatoires pour des mots composés (mesuré : nl 0,15 % → 0,7 %).
+    if ("en" !== e)
+      try {
+        for (const w of await fetchWordlist("en")) w.length >= 4 && m.add(w);
+      } catch (e3) {
+        console.warn("[Time2Crack] English wordlist unavailable:", e3);
+      }
     (AppConfig.setDictionary(m, e),
       (a.style.width = "95%"),
-      await cachePut(t2, u),
-      console.log(`[Time2Crack] Dictionary saved to IndexedDB for ${e}`),
       await new Promise((e2) => setTimeout(e2, 200)),
       (a.style.width = "100%"),
       (n.textContent = r.dictLoaded(m.size.toLocaleString(r.locale))),
@@ -879,12 +882,19 @@ function updateProfileDisplay() {
             : "(~10k GPUs)"),
     (document.getElementById("profile-info-desc").textContent = e.desc));
 }
+// Dernier résultat HIBP (nombre d'occurrences) et le mot de passe auquel il correspond
+let hibpResult = { pw: null, count: null };
 function analyze(e) {
   const t2 = document.getElementById("results"),
     quick = document.getElementById("quick-result");
   if (!e) return (quick && (quick.hidden = true), void (t2 && (t2.hidden = true)));
   const o = performance.now(),
-    a = calcCrackTime(e, { dictWords: AppConfig.dictWords, profile: currentProfile, lang: AppConfig.lang }),
+    a = calcCrackTime(e, {
+      dictWords: AppConfig.dictWords,
+      profile: currentProfile,
+      lang: AppConfig.lang,
+      hibpCount: hibpResult.pw === e ? hibpResult.count : null,
+    }),
     n = performance.now() - o,
     r = performance.now(),
     i = getAttackLabel(a.best_attack);
@@ -1121,6 +1131,8 @@ async function init() {
             try {
               const t2 = await checkHIBP(e2);
               if (o.value !== e2) return;
+              // Fuite connue : le temps affiché doit en tenir compte
+              ((hibpResult = { pw: e2, count: t2 }), t2 > 0 && analyze(e2));
               null === t2
                 ? renderHIBP("unavailable")
                 : t2 > 0

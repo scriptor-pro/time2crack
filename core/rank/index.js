@@ -31,6 +31,7 @@ import { rankDate }       from './date.js';
  * @param {Set<string>|null} [options.dictWords]       - Mots du dictionnaire chargé
  * @param {boolean}          [options.isHibpHit]       - Présent dans HIBP
  * @param {number|null}      [options.hibpRank]        - Position dans HIBP si connue
+ * @param {number|null}      [options.hibpCount]       - Nombre d'occurrences dans HIBP (API range)
  * @param {boolean}          [options.looksPassphrase] - Flag passphrase (depuis analyzePatterns)
  * @param {string}           [options.lang]            - Langue (pour modèles Markov/PCFG)
  *
@@ -50,8 +51,23 @@ import { rankDate }       from './date.js';
  *   }
  * }}
  */
+// Loi de Zipf sur Pwned Passwords : rang × occurrences ≈ constante. Mesuré le 2026-12-10 :
+// 123456 (rang 1) 2,1e8 · 123456789 (2) 8,1e7 · password (3) 5,2e7 → constante ≈ 2e8.
+const HIBP_ZIPF_CONSTANT = 2e8;
+
+/**
+ * Rang estimé d'un mot de passe dans une liste de fuites triée par fréquence,
+ * à partir de son nombre d'occurrences dans HIBP.
+ * @param {number|null|undefined} count
+ * @returns {number|null} rang (≥ 1), ou null si absent de HIBP
+ */
+export function hibpRankFromCount(count) {
+  if (!Number.isFinite(count) || count <= 0) return null;
+  return Math.max(1, Math.round(HIBP_ZIPF_CONSTANT / count));
+}
+
 export function estimateRank(password, options = {}) {
-  const { dictWords = null, isHibpHit = false, hibpRank = null, looksPassphrase = false, hybridVuln = true, lang = 'en', kbPat = false, dt = false, dateResult = null } = options;
+  const { dictWords = null, isHibpHit = false, hibpRank = null, hibpCount = null, looksPassphrase = false, hybridVuln = true, lang = 'en', kbPat = false, dt = false, dateResult = null } = options;
 
   // Court-circuit : si le rang HIBP est connu et très bas, inutile de tout calculer
   if (isHibpHit && hibpRank !== null && hibpRank < 1_000) {
@@ -85,6 +101,12 @@ export function estimateRank(password, options = {}) {
     keyboard:   rankKeyboard(password, kbPat),
     date:       rankDate(password, dt, dateResult),
   };
+
+  // Mot de passe présent dans HIBP : il figure dans les listes de fuites des attaquants.
+  const hibpEst = hibpRankFromCount(hibpCount);
+  if (hibpEst !== null && (raw.dictionary.rank === null || hibpEst < raw.dictionary.rank)) {
+    raw.dictionary = { rank: hibpEst, model: 'dictionary', source: 'hibp', hibpCount };
+  }
 
   const bruteRank = raw.brute.rank;
 

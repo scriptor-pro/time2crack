@@ -68,7 +68,7 @@ export function estimateRank(password, options = {}) {
         hybrid:     hybridVuln ? { rank: null, model: 'hybrid' } : { rank: null, model: 'hybrid' },
         pcfg:       rankPCFG(password, dictWords),
         markov:     rankMarkov(password),
-        mask:       rankMask(password, lang),
+        mask:       rankMask(password, lang, dictWords),
       },
     };
   }
@@ -76,11 +76,11 @@ export function estimateRank(password, options = {}) {
   // Calcul de tous les modèles
   const raw = {
     brute:      rankBrute(password),
-    dictionary: rankDictionary(password, dictWords),
+    dictionary: rankDictionary(password, dictWords, lang),
     hybrid:     hybridVuln ? rankHybrid(password, dictWords) : { rank: null, model: 'hybrid' },
     pcfg:       rankPCFG(password, dictWords),
     markov:     rankMarkov(password),
-    mask:       rankMask(password, lang),
+    mask:       rankMask(password, lang, dictWords),
     combinator: rankCombinator(password, dictWords, looksPassphrase),
     keyboard:   rankKeyboard(password, kbPat),
     date:       rankDate(password, dt, dateResult),

@@ -13,6 +13,8 @@
 // L'espace alphabétique 26^n surestimait massivement (médiane +6.79 OdM).
 // Un attaquant mask utilise un dictionnaire de mots (pas un charset pur) pour les
 // segments lettre, ce qui correspond à environ L_WORD_COUNT[n] mots distincts.
+// Valable seulement si les lettres forment un mot connu : sinon 26^n (correctif
+// 2026-12-10 ; avant, « qwhzkxvbnmtrpl » était compté comme un mot courant → < 1 s).
 // Ces valeurs sont alignées avec PCFG SEGMENT_SIZES.Ln (même source empirique).
 
 'use strict';
@@ -70,6 +72,24 @@ const L_WORD_COUNT = {
 //
 // Marge d'erreur estimée : ±20% selon corpus source (risque: > 6 chars avec corpus de grande taille)
 
+// Nombre de mots (lettres) courants pour la partie alpha du mask.
+// Utilise la table calibrée si la longueur est connue, sinon extrapolation.
+// Pour n > 15, les vraies données montrent une décroissance exponentielle (courbe en cloche),
+// non pas une croissance linéaire. Utiliser base * 0.6^(n-15) qui décroît réalistement.
+export function commonWordCount(n, lang = 'en') {
+  const langTable = L_WORD_COUNT[lang] || L_WORD_COUNT.en;
+  if (n <= 2) return 50;
+  if (n <= 15 && langTable[n]) return langTable[n];
+  // Extrapolation logarithmique décroissante pour n >= 16
+  // Les mots très longs sont exponentiellement plus rares
+  if (n >= 16) {
+    const base = langTable[15] ?? 1_500;
+    return Math.max(10, Math.round(base * Math.pow(0.6, n - 15)));
+  }
+  // Fallback pour gaps dans la table (n < 15 mais absent)
+  return Math.round(5_000 * (n - 2));
+}
+
 /**
  * Détecte le mask positionnel dominant du mot de passe.
  * Retourne une description du pattern et la taille de l'espace correspondant.
@@ -82,9 +102,16 @@ const L_WORD_COUNT = {
  * @param {string} lang - Language code ('en', 'fr', etc.)
  * @returns {{ pattern: string, space: number } | null}
  */
-function detectMask(password, lang = 'en') {
+function detectMask(password, lang = 'en', dictWords = null) {
   const chars = [...password];
   const len = chars.length;
+
+  // La partie lettres ne vaut « mot courant » (letterSpace calibré) que si c'en est un :
+  // même règle que PCFG (logSegmentSpace). Sinon, ou sans dictionnaire, un masque ?l
+  // balaie 26^n.
+  const letters = chars.filter(c => /\p{L}/u.test(c)).join('').toLowerCase();
+  const isWord = [...letters].length <= 2
+    || (dictWords instanceof Set && dictWords.has(letters));
 
   // Convertit chaque caractère en classe positionnelle
   // Inclut accents français et autres diacritiques (à, é, ç, etc.)
@@ -98,22 +125,8 @@ function detectMask(password, lang = 'en') {
 
   const classStr = classes.join('');
 
-  // Nombre de mots (lettres) courants pour la partie alpha du mask.
-  // Utilise la table calibrée si la longueur est connue, sinon extrapolation.
-  // Pour n > 15, les vraies données montrent une décroissance exponentielle (courbe en cloche),
-  // non pas une croissance linéaire. Utiliser base * 0.6^(n-15) qui décroît réalistement.
   function letterSpace(n) {
-    const langTable = L_WORD_COUNT[lang] || L_WORD_COUNT.en;
-    if (n <= 2) return 50;
-    if (n <= 15 && langTable[n]) return langTable[n];
-    // Extrapolation logarithmique décroissante pour n >= 16
-    // Les mots très longs sont exponentiellement plus rares
-    if (n >= 16) {
-      const base = langTable[15] ?? 1_500;
-      return Math.max(10, Math.round(base * Math.pow(0.6, n - 15)));
-    }
-    // Fallback pour gaps dans la table (n < 15 mais absent)
-    return Math.round(5_000 * (n - 2));
+    return isWord ? commonWordCount(n, lang) : Math.pow(26, n);
   }
 
   // === PATTERNS 5 COMPOSANTS (les plus spécifiques) ===
@@ -429,10 +442,12 @@ function isRealisticMask(pattern, length) {
  *
  * @param {string} password
  * @param {string} lang - Language code ('en', 'fr', etc.)
+ * @param {Set<string>|null} [dictWords] - Dictionnaire : la partie lettres n'est comptée
+ *   comme mot courant que si elle y figure (sinon 26^n)
  * @returns {{ rank: number, model: 'mask' } | { rank: null, model: 'mask' }}
  */
-export function rankMask(password, lang = 'en') {
-  const mask = detectMask(password, lang);
+export function rankMask(password, lang = 'en', dictWords = null) {
+  const mask = detectMask(password, lang, dictWords);
 
   if (!mask) return { rank: null, model: 'mask' };
 

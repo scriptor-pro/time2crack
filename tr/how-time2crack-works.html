@@ -3,135 +3,136 @@
 </head><body><header id="site-header"></header><main class="doc-page">
 <div class="doc-header">
 <h1>Time2Crack kırılma süresini nasıl hesaplar</h1>
-<p class="subtitle">Bilimsel ve Teknik Operasyonlara Tam Kılavuz</p>
+<p class="subtitle">Hesaplamanın bilimsel ve teknik ayrıntıları</p>
 </div>
-<nav aria-label="İçerikler" class="toc">
-<h2>İçerikler</h2>
+<nav aria-label="İçindekiler" class="toc">
+<h2>İçindekiler</h2>
 <ol>
-<li><a href="how-time2crack-works.html#overview">Genel Bakış Genel Bakış Genel Bakış Genel Bakış Genel Bakış Genel Bakış Genel Bakış Genel Bakış</a></li>
-<li><a href="how-time2crack-works.html#flux">Main hesaplama akışı</a></li>
-<li><a href="how-time2crack-works.html#step1">Adım 1: Şifre Analizi</a></li>
-<li><a href="how-time2crack-works.html#step2">Adım 2: Rank tahmini</a></li>
-<li><a href="how-time2crack-works.html#step3">Adım 3: Zamana Dönüşüm</a></li>
+<li><a href="how-time2crack-works.html#overview">Genel bakış</a></li>
+<li><a href="how-time2crack-works.html#flux">Ana hesaplama akışı</a></li>
+<li><a href="how-time2crack-works.html#step1">Adım 1: Şifrenin analizi</a></li>
+<li><a href="how-time2crack-works.html#step2">Adım 2: Sıra tahmini</a></li>
+<li><a href="how-time2crack-works.html#step3">Adım 3: Süreye dönüştürme</a></li>
 <li><a href="how-time2crack-works.html#attacks">Uygulanan 7 saldırı</a></li>
-<li><a href="how-time2crack-works.html#algorithms">6 hash algoritmaları</a></li>
-<li><a href="how-time2crack-works.html#profiles">Saldırı profilleri</a></li>
-<li><a href="how-time2crack-works.html#example">Beton örneği</a></li>
-<li><a href="how-time2crack-works.html#faq">Sık Sorulan Sorular</a></li>
+<li><a href="how-time2crack-works.html#algorithms">6 karma algoritması</a></li>
+<li><a href="how-time2crack-works.html#profiles">Saldırgan profilleri</a></li>
+<li><a href="how-time2crack-works.html#example">Somut örnek</a></li>
+<li><a href="how-time2crack-works.html#faq">Sık sorulan sorular</a></li>
 </ol>
 </nav>
 <section class="doc-section" id="overview">
-<h2>Genel Bakış Genel Bakış Genel Bakış Genel Bakış Genel Bakış Genel Bakış Genel Bakış Genel Bakış</h2>
-<p>Time2Crack basit bir soruya cevap verir: <strong>“Bu şifreyi kırmak ne kadar sürer?”</strong></p>
-<p>Cevap üç adım içerir:</p>
+<h2>Genel bakış</h2>
+<p>Time2Crack basit bir soruyu yanıtlar: <strong>“Bu şifreyi kırmak ne kadar sürer?”</strong></p>
+<p>Yanıt üç adımda hesaplanır:</p>
 <pre class="diagram"><code>ŞİFRE (ör. "P@ssw0rd!")
     ↓
 ADIM 1: Analiz (örüntü tespiti, entropi)
     ↓
-ADIM 2: Tahmini deneme sayısı (sıra)
+ADIM 2: Gereken tahmin sayısı (sıra)
     ↓
 ADIM 3: Süreye dönüştürme (GPU hızına göre)
     ↓
-SONUÇ (ör. "GPU'da 2 gün, NTLM")</code></pre>
-<p><strong>Eleştirel nokta</strong> : Time2Crack testleri <strong>Gerçekten değil</strong> Şifre. <strong>Matematiksel olarak</strong> Farklı saldırılarla kaç girişim gerekli olacaktır.</p>
+SONUÇ (ör. "NTLM ile GPU'da 2 gün")</code></pre>
+<p><strong>Önemli</strong>: Time2Crack şifreyi gerçekten kırmaya çalışmaz. Farklı saldırıların onu bulmak için kaç deneme yapması gerektiğini <strong>matematiksel olarak</strong> hesaplar.</p>
 <div class="insight-box">
-        Anahtar inovasyon, arasındaki sıkı ayrılıktır <strong>Rank Rank Rank Rank Rank Rank</strong> (Profesyonellerin sayısı) ve <strong>Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman Zaman</strong> (GPU tabanlı dönüşüm). Bu, saldırı algoritmaları veya GPU hızlarını bağımsız olarak değiştirmenize olanak sağlar.
+        Temel fikir, <strong>sıra</strong> (deneme sayısı) ile <strong>süre</strong> (GPU hızına göre dönüştürme) arasındaki katı ayrımdır. Böylece saldırı algoritmaları ve GPU hızları birbirinden bağımsız olarak değiştirilebilir.
       </div>
 </section>
 <section class="doc-section" id="flux">
-<h2>Main hesaplama akışı</h2>
+<h2>Ana hesaplama akışı</h2>
 <pre class="diagram"><code>calcCrackTime(password, options)  [core/calc.js]
     │
     ├─ analyzePatterns(password)
     │   └─ Döndürür: { charset, entropy, patterns, flags, context }
     │
     ├─ estimateRank(password, context)
-    │   ├─ rankBrute()      → charset^length
+    │   ├─ rankBrute()      → karakter kümesi ^ uzunluk
     │   ├─ rankDictionary() → sözlük + HIBP
-    │   ├─ rankHybrid()     → sözlük + mutasyonlar
+    │   ├─ rankHybrid()     → sözlük + dönüşümler
     │   ├─ rankMask()       → tahmin edilebilir yapılar
-    │   ├─ rankMarkov()     → olasılıksal model
-    │   ├─ rankPCFG()       → dilbilgisi
+    │   ├─ rankMarkov()     → olasılık modeli
+    │   ├─ rankPCFG()       → yapı dilbilgisi
     │   ├─ rankCombinator() → kelime birleştirme
     │   └─ Döndürür: { standard, optimistic, worst_case, best_attack }
     │
     └─ rankToAllSeconds(rank)
-        ├─ Denemeleri → saniyeye çevirir (GPU hızı)
+        ├─ Denemeleri saniyeye çevirir (GPU hızı)
         └─ Döndürür: { md5, sha1, sha256, ntlm, bcrypt, argon2 }</code></pre>
-<h3>İki katmanlı mimarlık</h3>
-<p>Time2Crack'in anahtar inovasyonu <strong>katı ayrılık</strong> arasında:</p>
+<h3>İki katmanlı mimari</h3>
+<p>Time2Crack iki katmanı <strong>kesin olarak ayırır</strong>:</p>
 <div class="feature-list">
 <div class="feature-item">
-<strong><span class="emoji-marker">1 1 1</span>Katman 1 (rank)</strong>
-<p>"How many attempts?" - GPU zamanı veya hız kavramı yok. Modüller: <code>core/rank/*.js</code></p>
+<strong><span class="emoji-marker">1</span>Katman 1 (sıra)</strong>
+<p>“Kaç deneme gerekir?” Bu katmanda GPU, süre ya da hız kavramı yoktur. Modüller: <code>core/rank/*.js</code></p>
 </div>
 <div class="feature-item">
-<strong><span class="emoji-marker">2 2</span>Katman 2 (Time)</strong>
-<p>"How long?" - saniyelere denemeler. Modül: <code>core/time.js</code></p>
+<strong><span class="emoji-marker">2</span>Katman 2 (süre)</strong>
+<p>“Ne kadar sürer?” Denemeleri saniyeye çevirir. Modül: <code>core/time.js</code></p>
 </div>
 </div>
-<p><strong>Avantaj avantajları</strong> Bir saldırının algoritmasını değiştirmek asla zaman mantığını etkilemez. GPU hızını değiştirmek asla saldırıları etkilemez.</p>
+<p><strong>Avantajı</strong>: Bir saldırının algoritmasını değiştirmek süre hesabını etkilemez; GPU hızlarını değiştirmek de saldırıları etkilemez.</p>
 </section>
 <section class="doc-section" id="step1">
-<h2>Adım 1: Şifre Analizi</h2>
-<h3>Ne analiz ediyoruz?</h3>
-<p>Kırk zamanı hesaplamadan önce, Time2Crack algılamak için şifreyi reddeder:</p>
+<h2>Adım 1: Şifrenin analizi</h2>
+<h3>Neleri analiz ediyoruz?</h3>
+<p>Kırılma süresini hesaplamadan önce Time2Crack, şifreyi aşağıdakileri tespit etmek için inceler:</p>
 <div class="code-block">
-<pre>analyzePatterns(password) retourne {
-  // CHARSET &amp; ENTROPIE
+<pre>// analyzePatterns(password) şunu döndürür:
+{
+  // KARAKTER KÜMESİ VE ENTROPİ
   charset: { hasLower, hasUpper, hasDigit, hasSymbol },
-  entropy: 52.3,  // bits
+  entropy: 52.3,  // bit
 
-  // DÉTECTIONS
+  // TESPİTLER
   patterns: {
-    dictionaryWord: true,      // mot dans dictionnaire
-    commonPassword: false,     // dans HIBP
+    dictionaryWord: true,      // sözlükte bir kelime
+    commonPassword: false,     // HIBP'de
     keyboardPattern: false,    // qwerty, asdfgh
     sequencePattern: false,    // abc, 123
     datePattern: false,        // 2024, 12/25
     repeatingPattern: false,   // aaaa, 1111
-    maskLike: true,            // structure prévisible
-    looksPassphrase: true,     // plusieurs mots
+    maskLike: true,            // tahmin edilebilir yapı
+    looksPassphrase: true,     // birden çok kelime
   }
 }</pre>
 </div>
-<h3>8 algılama türü</h3>
-<h4><span class="emoji-marker">1 1 1</span> Sözlük</h4>
-<p>50k-200k ortak kelimelere ve varyantlarına karşı şifreyi test edin (basit mutasyonlar).</p>
-<h4><span class="emoji-marker">2 2</span> Ortak şifre (HIBP)</h4>
-<p>1000'e karşı test, en çok kaçan şifrelere karşı test <strong>k-anonymity</strong> (Sadece 5 ilk SHA-1 karakter gönderdi).</p>
-<p><small><a href="hibp.html">Eğer şifreniz hacklenmişse kontrol edin.</a></small></p>
-<h4><span class="emoji-marker">3 3</span> Klavye kalıbı</h4>
-<p>:::::: <code>qwerty</code>, <code>asdfgh</code>, <code>qazwsx</code>vs.</p>
-<h4><span class="emoji-marker">4 4 4</span> Eşitlik</h4>
-<p>:::::: <code>abc</code>, <code>123</code>, <code>xyz</code>vs.</p>
-<h4><span class="emoji-marker">5 5</span> Tarih Tarihi</h4>
-<p>:::::: <code>2024</code>, <code>12/25</code>, <code>25-12-2024</code>vs.</p>
-<h4><span class="emoji-marker">6 6</span> Tekrar Tekrar Tekrar Tekrar tekrarlayın</h4>
-<p>:::::: <code>aaaa</code>, <code>1111</code>, <code>!!!</code>vs.</p>
-<h4><span class="emoji-marker">7 7 7</span> Yapılı Yapı</h4>
-<p>Tahmin edilebilir yapılar: <code>Name2024!</code>, <code>Passw0rd!</code></p>
-<h4><span class="emoji-marker">8 8</span> Phrase</h4>
-<p>Birkaç concatenated kelime: tespit <code>correcthorsebatterystaple</code> → <code>[correct] + [horse] + [battery] + [staple]</code></p>
+<h3>8 tespit türü</h3>
+<h4><span class="emoji-marker">1</span> Sözlük kelimesi</h4>
+<p>Şifre, dilin sözlüğündeki yüz binlerce yaygın kelimeyle ve bunların basit varyantlarıyla (büyük harf, leet, ek) karşılaştırılır.</p>
+<h4><span class="emoji-marker">2</span> Sızdırılmış şifre (HIBP)</h4>
+<p>Şifre, Have I Been Pwned veritabanında <strong>k-anonimlik</strong> yöntemiyle aranır: yalnızca SHA-1 karmasının ilk 5 karakteri gönderilir.</p>
+<p><small><a href="hibp.html">Şifrenizin sızdırılıp sızdırılmadığını kontrol edin →</a></small></p>
+<h4><span class="emoji-marker">3</span> Klavye örüntüsü</h4>
+<p>Tespit edilenler: <code>qwerty</code>, <code>asdfgh</code>, <code>qazwsx</code> vb.</p>
+<h4><span class="emoji-marker">4</span> Dizi</h4>
+<p>Tespit edilenler: <code>abc</code>, <code>123</code>, <code>xyz</code> vb.</p>
+<h4><span class="emoji-marker">5</span> Tarih</h4>
+<p>Tespit edilenler: <code>2024</code>, <code>12/25</code>, <code>25-12-2024</code> vb.</p>
+<h4><span class="emoji-marker">6</span> Tekrar</h4>
+<p>Tespit edilenler: <code>aaaa</code>, <code>1111</code>, <code>!!!</code> vb.</p>
+<h4><span class="emoji-marker">7</span> Yapı</h4>
+<p>Tahmin edilebilir yapılar: <code>Ahmet2024!</code>, <code>Passw0rd!</code></p>
+<h4><span class="emoji-marker">8</span> Çok kelimeli şifre</h4>
+<p>Bitişik yazılmış birden çok kelime: <code>correcthorsebatterystaple</code> → <code>[correct] + [horse] + [battery] + [staple]</code></p>
 </section>
 <section class="doc-section" id="step2">
-<h2>2. Adım: Rank tahmini (en fazla deneme)</h2>
-<h3>Temel konsept</h3>
-<p>The The The The The The The The <strong>Sıra sıra sıra sıra</strong> : <strong>“Bir saldırıyı bulduğunuzdan önce kaç şifre test etmek zorunda?”</strong></p>
+<h2>Adım 2: Sıra tahmini (deneme sayısı)</h2>
+<h3>Temel kavram</h3>
+<p><strong>Sıra</strong>, şu sorunun yanıtıdır: <strong>“Bir saldırı bu şifreyi bulmadan önce kaç şifre denemek zorundadır?”</strong></p>
 <div class="example-box">
-<h4>Örnek Örnek Örnek Örnek Örnek Örnek Örnek</h4>
+<h4>Örnek</h4>
 <ul>
-<li><strong>Gross power</strong> Çünkü <code>abc</code> : 263 = 17576 girişimleri</li>
-<li><strong>Sözlük</strong> Çünkü <code>password</code> : ~1 deneme</li>
-<li><strong>PCFGGG</strong> Çünkü <code>Password123</code> : ~1011 girişimleri</li>
+<li><strong>Kaba kuvvet</strong>, <code>abc</code> için: 26³ = 17.576 deneme</li>
+<li><strong>Sözlük</strong>, <code>password</code> için: ~2 deneme</li>
+<li><strong>PCFG</strong>, <code>Password123</code> için: ~10¹¹ deneme</li>
 </ul>
 </div>
-<h3>Kazanan saldırısı nasıl seçilir?</h3>
-<p>Time2Crack başlattı <strong>7 paralel saldırılar</strong> Ve en iyi sonucu alır:</p>
+<h3>En hızlı saldırı nasıl seçilir?</h3>
+<p>Time2Crack <strong>7 saldırıyı paralel olarak</strong> hesaplar ve en düşük sırayı, yani en hızlı saldırıyı seçer:</p>
 <div class="code-block">
 <pre>const results = {
   brute:      { rank: 1e30 },
-  dictionary: { rank: 1e6 },      // GAGNANT
+  dictionary: { rank: 1e6 },      // EN HIZLI
   hybrid:     { rank: 1e7 },
   mask:       { rank: 1e8 },
   markov:     { rank: 1e9 },
@@ -140,306 +141,306 @@ SONUÇ (ör. "GPU'da 2 gün, NTLM")</code></pre>
 };
 
 const best = Math.min(...Object.values(results).map(r =&gt; r.rank));
-// → 1e6 (Dictionary attack est la plus rapide)
-      </pre>
+// → 1e6 (sözlük saldırısı en hızlısı)</pre>
 </div>
 </section>
 <section class="doc-section" id="step3">
-<h2>Adım 3: Zamana Dönüşüm</h2>
-<h3>Konsept</h3>
-<p>Şimdi bildiğimizi biliyoruz <code>rang</code> Deneyler, biz buna dönüştürürüz <strong>saniye saniye saniye saniye saniye</strong> :</p>
+<h2>Adım 3: Süreye dönüştürme</h2>
+<h3>Kavram</h3>
+<p>Gereken deneme sayısını (sıra) bildiğimize göre, bunu <strong>saniyeye</strong> çeviririz:</p>
 <div class="code-block">
-<pre>Formule : temps (secondes) = log₁₀(rang) / log₁₀(taux_hachage)</pre>
+<pre>Formül: süre (saniye) = sıra / karma hızı</pre>
 </div>
-<h3>Hızlar (GPU)</h3>
-<p>Time2Crack kullanır <strong>Gerçek hızlar Hashcat</strong> 12× RTX 5090 için:</p>
+<h3>Karma hızları (GPU)</h3>
+<p>Time2Crack, 12× RTX 5090 için <strong>ölçülmüş Hashcat hızlarını</strong> kullanır:</p>
 <div class="table-wrapper">
 <table>
 <thead>
 <tr>
-<th>Algorithm</th>
-<th>Hız Hız Hız Hız</th>
-<th>Salification</th>
+<th>Algoritma</th>
+<th>Hız</th>
+<th>Tuzlama</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><strong>MD5</strong></td>
-<td>2.63 TH /s</td>
-<td>Hayır hayır hayır</td>
+<td>2,63 TH/s</td>
+<td>Hayır</td>
 </tr>
 <tr>
 <td><strong>SHA-1</strong></td>
-<td>837 GH /s</td>
-<td>Hayır hayır hayır</td>
+<td>837 GH/s</td>
+<td>Hayır</td>
 </tr>
 <tr>
 <td><strong>SHA-256</strong></td>
-<td>332 GH /s</td>
-<td>Hayır hayır hayır</td>
+<td>332 GH/s</td>
+<td>Hayır</td>
 </tr>
 <tr>
 <td><strong>NTLM</strong></td>
-<td>4.08 TH /s</td>
-<td>Hayır hayır hayır</td>
+<td>4,08 TH/s</td>
+<td>Hayır</td>
 </tr>
 <tr>
-<td><strong>bcrypt</strong></td>
-<td>3.66 MH/s</td>
-<td>Evet Evet Evet</td>
+<td><strong>bcrypt</strong> (maliyet 5)</td>
+<td>3,66 MH/s</td>
+<td>Evet</td>
 </tr>
 <tr>
 <td><strong>Argon2id</strong></td>
-<td>1.000 H /s</td>
-<td>Evet Evet Evet</td>
+<td>1.000 H/s (tahmin)</td>
+<td>Evet</td>
 </tr>
 </tbody>
 </table>
 </div>
-<h3>Dönüşüm örneği</h3>
+<h3>Dönüştürme örneği</h3>
 <div class="example-box">
-<h4>Şifre: "password" (Rang: 1 milyon = 106)</h4>
-<h4>MD5 (2.63 TH/s):</h4>
-<p><code>Temps = 10⁶ / (2.63×10¹²) = 0.38 µs</code></p>
-<h4>SHA-256 (332 GH/s):</h4>
-<p><code>Temps = 10⁶ / (3.32×10¹¹) = 3.0 µs</code></p>
-<h4>bcrypt için (3.66 MH/s):</h4>
-<p><code>Temps = 10⁶ / (3.66×10⁶) = 0.27 s</code></p>
-<h4>Argon2id (1.000 H/s):</h4>
-<p><code>Temps = 10⁶ / 1 000 = 1 000 s ≈ 17 min</code></p>
+<h4>Şifre: "password" (sıra: 1 milyon = 10⁶)</h4>
+<h4>MD5 için (2,63 TH/s):</h4>
+<p><code>Süre = 10⁶ / (2,63 × 10¹²) = 0,38 µs</code></p>
+<h4>SHA-256 için (332 GH/s):</h4>
+<p><code>Süre = 10⁶ / (3,32 × 10¹¹) = 3,0 µs</code></p>
+<h4>bcrypt için (3,66 MH/s):</h4>
+<p><code>Süre = 10⁶ / (3,66 × 10⁶) = 0,27 s</code></p>
+<h4>Argon2id için (1.000 H/s):</h4>
+<p><code>Süre = 10⁶ / 1.000 = 1.000 s ≈ 17 dk</code></p>
 </div>
 </section>
 <section class="doc-section" id="attacks">
 <h2>Uygulanan 7 saldırı</h2>
-<h3><span class="emoji-marker">1 1 1</span> Gross Force</h3>
-<p><strong>Konsept</strong> : Tüm olası kombinasyonları test edin</p>
-<div class="code-block"><pre>Formule : rang = charset_size ^ length</pre></div>
-<p><strong>Örnek Örnek Örnek Örnek Örnek Örnek Örnek</strong> : <code>abc</code> → 263 = 17576 girişimleri</p>
-<p><strong>Çok etkili çünkü</strong> Kısa ve rastgele şifreler</p>
-<p><small><a href="methode/bruteforce.html">Brute Force hakkında daha fazla bilgi edinin</a></small></p>
-<h3><span class="emoji-marker">2 2</span> Dictionary Attack</h3>
-<p><strong>Konsept</strong> sözlükte her kelimeyi test edin</p>
-<div class="code-block"><pre>Formule : rang = taille_dictionnaire</pre></div>
-<p><strong>Çok etkili çünkü</strong> İnsan kelimeleri</p>
-<p><small><a href="methode/dictionary.html">Dictionary Attack hakkında daha fazla bilgi edinin →</a></small></p>
-<h3><span class="emoji-marker">3 3</span> Hybrid Attack</h3>
-<p><strong>Konsept</strong> : Dictionary Word + basit mutasyonlar</p>
-<div class="code-block"><pre>Formule : rang = taille_dictionnaire × nombre_mutations (~1000)</pre></div>
-<p><strong>Çok etkili çünkü</strong> Sözlük kelimeler + küçük değişiklikler</p>
-<p><small><a href="methode/hybrid.html">Hibrit Saldırı hakkında daha fazla bilgi edinin →</a></small></p>
-<h3><span class="emoji-marker">4 4 4</span> Maske Saldırısı</h3>
-<p><strong>Konsept</strong> Test öngörülebilir yapılar</p>
-<p><strong>Çok etkili çünkü</strong> : İnsan yapıları (<code>Name2024</code>, <code>Password!</code>)</p>
-<p><small><a href="methode/mask.html">Maske Attack hakkında daha fazla bilgi edinin →</a></small></p>
-<h3><span class="emoji-marker">5 5</span> Markov Model</h3>
-<p><strong>Konsept</strong> : n-gram frekanslarına dayalı istatistiksel yaklaşım</p>
-<p><strong>Çok etkili çünkü</strong> İnsan kelimeleri - uzayı% 99 azaltın</p>
-<p><small><a href="methode/markov.html">Markov Model hakkında daha fazla bilgi edinin →</a></small></p>
-<h3><span class="emoji-marker">6 6</span> PCFGGG</h3>
-<p><strong>Konsept</strong> : Yapıları öğrenen Grammatik Model</p>
+<h3><span class="emoji-marker">1</span> Kaba kuvvet</h3>
+<p><strong>Kavram</strong>: Tüm olası kombinasyonları denemek</p>
+<div class="code-block"><pre>Formül: sıra = karakter_kümesi ^ uzunluk</pre></div>
+<p><strong>Örnek</strong>: <code>abc</code> → 26³ = 17.576 deneme</p>
+<p><strong>En etkili olduğu durum</strong>: kısa ve rastgele şifreler</p>
+<p><small><a href="methode/bruteforce.html">Kaba kuvvet hakkında daha fazla bilgi →</a></small></p>
+<h3><span class="emoji-marker">2</span> Sözlük saldırısı</h3>
+<p><strong>Kavram</strong>: Sözlükteki her kelimeyi denemek</p>
+<div class="code-block"><pre>Formül: sıra = sözlük_boyutu</pre></div>
+<p><strong>En etkili olduğu durum</strong>: gerçek kelimelerden oluşan şifreler</p>
+<p><small><a href="methode/dictionary.html">Sözlük saldırısı hakkında daha fazla bilgi →</a></small></p>
+<h3><span class="emoji-marker">3</span> Melez saldırı</h3>
+<p><strong>Kavram</strong>: Sözlük kelimesi + basit dönüşümler (büyük harf, leet, ek)</p>
+<div class="code-block"><pre>Formül: sıra = sözlük_boyutu × dönüşüm_sayısı (~1000)</pre></div>
+<p><strong>En etkili olduğu durum</strong>: küçük değişikliklerle sözlük kelimeleri (<code>Ahmet123</code>, <code>P@ssw0rd</code>)</p>
+<p><small><a href="methode/hybrid.html">Melez saldırı hakkında daha fazla bilgi →</a></small></p>
+<h3><span class="emoji-marker">4</span> Maske saldırısı</h3>
+<p><strong>Kavram</strong>: Tahmin edilebilir yapıları denemek (ör. büyük harf + küçük harfler + rakamlar)</p>
+<p><strong>En etkili olduğu durum</strong>: insanların kullandığı yapılar (<code>Ahmet2024</code>, <code>Password!</code>)</p>
+<p><small><a href="methode/mask.html">Maske saldırısı hakkında daha fazla bilgi →</a></small></p>
+<h3><span class="emoji-marker">5</span> Markov modeli</h3>
+<p><strong>Kavram</strong>: Harf dizilerinin (n-gram) sıklığına dayanan istatistiksel yaklaşım</p>
+<p><strong>En etkili olduğu durum</strong>: telaffuz edilebilen, insan yapımı şifreler; arama alanını büyük ölçüde daraltır</p>
+<p><small><a href="methode/markov.html">Markov modeli hakkında daha fazla bilgi →</a></small></p>
+<h3><span class="emoji-marker">6</span> PCFG</h3>
+<p><strong>Kavram</strong>: Sızdırılmış şifrelerden yapıları (harf, rakam ve sembol dizileri) öğrenen olasılıksal dilbilgisi</p>
 <div class="example-box">
 <h4>Gerçek örnek</h4>
-<p><code>Password123</code> :</p>
+<p><code>Password123</code>:</p>
 <ul>
 <li>Kaba kuvvet: 62¹¹ ≈ 5 × 10¹⁹ deneme</li>
-<li>PCFG: yapısı (1 büyük harf + 7 küçük harf + 3 rakam) en yaygınlar arasında, bu yüzden PCFG onu çok erken dener</li>
+<li>PCFG: yapısı (1 büyük harf + 7 küçük harf + 3 rakam) en yaygınlar arasındadır, bu yüzden PCFG onu çok erken dener</li>
 </ul>
 </div>
-<p><small><a href="methode/pcfg.html">PCFG hakkında daha fazla bilgi edinin →</a></small></p>
-<h3><span class="emoji-marker">7 7 7</span> Combr Attack</h3>
-<p><strong>Konsept</strong> : 2+ sözlüğün sözleri</p>
-<p><strong>Çok etkili çünkü</strong> : passphrases (4+ kelime)</p>
-<p><small><a href="methode/combinator.html">Mixr Attack hakkında daha fazla bilgi edinin →</a></small></p>
+<p><small><a href="methode/pcfg.html">PCFG hakkında daha fazla bilgi →</a></small></p>
+<h3><span class="emoji-marker">7</span> Kombinator saldırısı</h3>
+<p><strong>Kavram</strong>: İki veya daha fazla sözlük kelimesini birleştirmek</p>
+<p><strong>En etkili olduğu durum</strong>: çok kelimeli şifreler</p>
+<p><small><a href="methode/combinator.html">Kombinator saldırısı hakkında daha fazla bilgi →</a></small></p>
 </section>
 <section class="doc-section" id="algorithms">
-<h2>6 hash algoritmaları</h2>
+<h2>6 karma algoritması</h2>
 <h3>Neden altı?</h3>
-<p>Farklı algoritmalar farklı güvenlik seviyeleri sunar. Time2Crack, algoritma seçiminin etkisini göstermek için 6 kez çatlaklar gösterir.</p>
-<h4><span class="emoji-marker"></span> MD5 (DEPRECTED)</h4>
+<p>Farklı algoritmalar çok farklı güvenlik düzeyleri sunar. Time2Crack, algoritma seçiminin etkisini göstermek için kırılma süresini altısı için de gösterir.</p>
+<h4><span class="emoji-marker"></span> MD5 (ESKİ)</h4>
 <ul>
-<li><strong>Hız Hız Hız Hız</strong> : 2,63 TH /s (çok hızlı)</li>
-<li><strong>Salification</strong> Hayır hayır hayır</li>
-<li><strong>Durum durumu</strong> - Kullanmayın</li>
+<li><strong>Hız</strong>: 2,63 TH/s (çok hızlı)</li>
+<li><strong>Tuzlama</strong>: Hayır</li>
+<li><strong>Durum</strong>: Şifre saklamak için kullanmayın</li>
 </ul>
-<h4><span class="emoji-marker"></span> SHA-1 (DEPRECTED)</h4>
+<h4><span class="emoji-marker"></span> SHA-1 (ESKİ)</h4>
 <ul>
-<li><strong>Hız Hız Hız Hız</strong> : 837 GH /s</li>
-<li><strong>Salification</strong> Hayır hayır hayır</li>
-<li><strong>Durum durumu</strong> Collisions (2017)</li>
+<li><strong>Hız</strong>: 837 GH/s</li>
+<li><strong>Tuzlama</strong>: Hayır</li>
+<li><strong>Durum</strong>: Çakışmalar bulundu (2017)</li>
 </ul>
-<h4><span class="emoji-marker"></span> SHA-256 (AC)</h4>
+<h4><span class="emoji-marker"></span> SHA-256 (KABUL EDİLEBİLİR)</h4>
 <ul>
-<li><strong>Hız Hız Hız Hız</strong> : 332 GH /s</li>
-<li><strong>Salification</strong> Genel olarak evet</li>
-<li><strong>Durum durumu</strong> - SALT + iteration ile kabul edilebilir</li>
+<li><strong>Hız</strong>: 332 GH/s</li>
+<li><strong>Tuzlama</strong>: Genellikle evet</li>
+<li><strong>Durum</strong>: Yalnızca tuz ve çok sayıda yinelemeyle (ör. PBKDF2) kabul edilebilir</li>
 </ul>
-<h4><span class="emoji-marker"></span> NTLM (LEGACY)</h4>
+<h4><span class="emoji-marker"></span> NTLM (ESKİ SİSTEMLER)</h4>
 <ul>
-<li><strong>Hız Hız Hız Hız</strong> 4.08 TH /s</li>
-<li><strong>Durum durumu</strong> - Windows mirasında kullanılır</li>
+<li><strong>Hız</strong>: 4,08 TH/s</li>
+<li><strong>Durum</strong>: Eski Windows sistemlerinde kullanılır</li>
 </ul>
-<h4><span class="emoji-marker"></span> bcrypt (RECOMMENDED)</h4>
+<h4><span class="emoji-marker"></span> bcrypt (ÖNERİLİR)</h4>
 <ul>
-<li><strong>Hız Hız Hız Hız</strong> 3.66 MH/s (gerçekten yavaş)</li>
-<li><strong>Salification</strong> EVET :</li>
-<li><strong>Durum durumu</strong> * Üretim için Mükemmel</li>
+<li><strong>Hız</strong>: 3,66 MH/s (maliyet 5; bilerek yavaş)</li>
+<li><strong>Tuzlama</strong>: Evet</li>
+<li><strong>Durum</strong>: Üretim için mükemmel</li>
 </ul>
-<h4><span class="emoji-marker"></span> Argon2id (Better)</h4>
+<h4><span class="emoji-marker"></span> Argon2id (EN İYİSİ)</h4>
 <ul>
-<li><strong>Hız Hız Hız Hız</strong> 1.000 H /s (çok yavaş = çok güvenli)</li>
-<li><strong>Tipi Tipi Tipi Tipi</strong> : Hybrid (time + memory)</li>
-<li><strong>Durum durumu</strong> En İyi Modern Seçim (NIST 2021)</li>
+<li><strong>Hız</strong>: 1.000 H/s (tahmin; çok yavaş = çok güvenli)</li>
+<li><strong>Tür</strong>: Zaman ve bellek açısından maliyetli</li>
+<li><strong>Durum</strong>: En iyi modern seçim (OWASP önerisi)</li>
 </ul>
 <div class="insight-box">
-        Modern algoritmalar, <strong>Yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş yavaş</strong>Bu bir özellik, bir hata değil! MD5 hızlı (kötü), bcrypt yavaş (excellent), Argon2id daha yavaş (en iyi).
+        Modern algoritmalar <strong>bilerek yavaştır</strong>: bu bir hata değil, bir özelliktir! MD5 hızlıdır (kötü), bcrypt yavaştır (mükemmel), Argon2id daha da yavaştır (en iyisi).
       </div>
 </section>
 <section class="doc-section" id="profiles">
-<h2>Saldırı profilleri</h2>
-<h3>Konsept</h3>
-<p>Farklı saldırganların farklı kaynakları vardır. Time2Crack modelleri 4 profiller:</p>
+<h2>Saldırgan profilleri</h2>
+<h3>Kavram</h3>
+<p>Saldırganların kaynakları farklıdır. Time2Crack 4 profil kullanır:</p>
 <div class="table-wrapper">
 <table>
 <thead>
 <tr>
-<th>Profil Profili</th>
-<th>GPUs</th>
+<th>Profil</th>
+<th>GPU</th>
 <th>NTLM</th>
-<th>Vakaları kullanın</th>
+<th>Kimler</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><strong>Amatör Amatör</strong></td>
-<td>1 1 1</td>
-<td>340 GH /s</td>
-<td>Hobi Hackers</td>
+<td><strong>Amatör</strong></td>
+<td>1</td>
+<td>340 GH/s</td>
+<td>Hobi amaçlı korsanlar</td>
 </tr>
 <tr>
-<td><strong>Deneyimlendi</strong></td>
+<td><strong>Standart</strong></td>
 <td>12</td>
-<td>4.08 TH /s</td>
-<td>Ciddi çatlaklar</td>
+<td>4,08 TH/s</td>
+<td>Deneyimli şifre kırıcılar</td>
 </tr>
 <tr>
-<td><strong>Profesyonel Profesyonel Profesyonel Profesyonel Profesyonel Profesyonel Profesyonel Profesyonel Profesyonel Profesyonel Profesyonel Profesyonel Profesyonel</strong></td>
+<td><strong>Pro</strong></td>
 <td>~100</td>
-<td>34.0 TH/s</td>
-<td>Şirketler, AWS kümeleri</td>
+<td>34,0 TH/s</td>
+<td>Şirketler, bulut kümeleri (AWS)</td>
 </tr>
 <tr>
-<td><strong>Devlet Ulusu</strong></td>
-<td>~10k</td>
-<td>3.40 PH /s</td>
+<td><strong>Devlet</strong></td>
+<td>~10.000</td>
+<td>3,40 PH/s</td>
 <td>Hükümetler</td>
 </tr>
 </tbody>
 </table>
 </div>
-<h3>Beton etkisi</h3>
+<h3>Somut etki</h3>
 <div class="example-box">
-<h4>Örnek: sırası 10¹² olan, SHA-256 ile hashlenmiş bir şifre</h4>
+<h4>Örnek: sırası 10¹² olan, SHA-256 ile karması alınmış bir şifre</h4>
 <ul>
 <li><strong>Amatör</strong>: 36 saniye</li>
-<li><strong>Deneyimli</strong>: 3 saniye</li>
-<li><strong>Profesyonel</strong>: 0,36 saniye</li>
-<li><strong>Ulus devlet</strong>: 3,6 milisaniye</li>
+<li><strong>Standart</strong>: 3 saniye</li>
+<li><strong>Pro</strong>: 0,36 saniye</li>
+<li><strong>Devlet</strong>: 3,6 milisaniye</li>
 </ul>
 </div>
-<p><strong>Eğitim Eğitimi</strong> : Bir ulus devlet tarafından milisaniyelerde bile "güçlü" bir şifre bile kırılabilir!</p>
+<p><strong>Ders</strong>: “Güçlü” bir şifre bile bir devlet tarafından milisaniyeler içinde kırılabilir!</p>
 </section>
 <section class="doc-section" id="example">
-<h2>Beton örneği: Tr0ub4dor&amp;3</h2>
+<h2>Somut örnek: Tr0ub4dor&amp;3</h2>
 <p>Bu, “correct horse battery staple” ifadesini de ünlü yapan xkcd çizgi romanındaki (“Password Strength”, no. 936) şifredir. Time2Crack’in onunla ne yaptığına bakalım:</p>
 <h3>Adım 1: Analiz</h3>
 <div class="code-block">
-<pre>• length : 11 caractères
-• charset : 94 caractères
-• entropy : ~72 bits
-• dictionaryWord : FALSE
-• commonPassword : FALSE
-• maskLike : TRUE
-• looksPassphrase : FALSE</pre>
+<pre>• uzunluk         : 11 karakter
+• karakter kümesi : 94 (A-Z, a-z, 0-9, semboller)
+• temel kelime    : troubador (Tr0ub4dor, 0→o ve 4→a)
+• sonek           : &amp;3
+• sözlük kelimesi : evet → melez saldırı uygulanır
+• çok kelimeli    : hayır</pre>
 </div>
-<h3>Adım 2: Rank tahmini</h3>
+<h3>Adım 2: Sıra tahmini (deneme sayısı)</h3>
 <div class="code-block">
-<pre>Brute Force  : 94^11 ≈ 5 × 10^21
-Dictionary   : ∞ (pas dans dictionnaire)
-Mask         : ≈ 1.4 trillion
-Markov       : ≈ 10 trillion
-PCFG         : ≈ 50 billion (GAGNANT)
-Combinator   : ∞</pre>
+<pre>Kaba kuvvet : 94^11 / 2 ≈ 2,5 × 10^21
+Melez       : ≈ 2,7 × 10^8   ← en hızlı saldırı
+Sözlük      : uygulanamaz (tam biçim listede yok)
+PCFG        : uygulanamaz (L2D1L2D1L3S1D1 yapısı çok nadir)
+Markov      : uygulanamaz (olası olmayan dizi)
+Maske       : uygulanamaz (harflerin arasında rakamlar)
+Kombinator  : uygulanamaz (çok kelimeli bir şifre değil)</pre>
 </div>
-<h3>Adım 3: Zamana Dönüşüm</h3>
+<h3>Adım 3: Süreye dönüştürme</h3>
 <div class="example-box">
-<h4>50 milyar deneme sonuçları</h4>
+<h4>2,7 × 10^8 deneme için sonuçlar (12 RTX 5090)</h4>
 <ul>
-<li><strong>MD5</strong> : 0.019 saniye</li>
-<li><strong>SHA-256</strong> 0.15 saniye</li>
-<li><strong>bcrypt</strong> 3.8 saat</li>
-<li><strong>Argon2id</strong> 1,6 yıl</li>
+<li><strong>MD5</strong> : 0,1 milisaniye</li>
+<li><strong>SHA-256</strong> : 0,8 milisaniye</li>
+<li><strong>bcrypt (maliyet 5)</strong> : 73 saniye</li>
+<li><strong>Argon2id</strong> : 3 gün</li>
 </ul>
 </div>
-<h3>Sonuç Sonuç Sonuç</h3>
+<h3>Sonuç</h3>
 <ul>
-<li>• Bcrypt/Argon2id'e karşı Güvenli (saatler → yıl)</li>
-<li></li>
-<li></li>
+<li>Harfleri onlara benzeyen rakamlarla değiştirmek (o yerine 0, a yerine 4) ve bir sonek eklemek, melez saldırının ilk denediği kurallar arasındadır: saldırıyı neredeyse hiç yavaşlatmaz.</li>
+<li>4 farklı türden 11 karakter güçlü görünür, ama basit 94^11 hesabı yanıltıcıdır: önemli olan şifrenin ne kadar tahmin edilebilir olduğudur.</li>
+<li>Yalnızca yavaş bir karma algoritması zaman kazandırır: MD5 ile bir milisaniyeden az, Argon2id ile yaklaşık üç gün.</li>
+<li>xkcd’nin dersi de budur: “correct horse battery staple” gibi rastgele seçilmiş birkaç yaygın kelime çok daha uzun dayanır.</li>
 </ul>
 </section>
 <section class="doc-section" id="faq">
-<h2>Sık Sorulan Sorular</h2>
-<h3>S: Time2Crack aslında şifreyi test ediyor mu?</h3>
-<p><strong>Hayır hayır hayır</strong>. Time2Crack göndermez <strong>Never Never Never Never Never Never Never Never Never Never Never</strong> Şifreniz bir sunucuya.</p>
+<h2>Sık sorulan sorular</h2>
+<h3>S: Time2Crack şifreyi gerçekten test ediyor mu?</h3>
+<p><strong>Hayır.</strong> Time2Crack şifrenizi <strong>hiçbir zaman</strong> bir sunucuya göndermez.</p>
 <ul>
-<li>Tüm hesaplar yapılır <strong>Yerel Yerel Yerel Yerel Yerel</strong> Tarayıcıda</li>
-<li>Sadece ağ çağrısı: HIBP k-anonymity kullanarak kontrol</li>
-<li>Tam şifre iletimi yok</li>
+<li>Tüm hesaplamalar tarayıcınızda, <strong>yerel olarak</strong> yapılır</li>
+<li>Şifreyle ilgili tek ağ isteği: k-anonimlik ile HIBP kontrolü</li>
+<li>Şifrenin tamamı asla iletilmez</li>
 </ul>
-<p><small><a href="privacy.html">Gizlilik politikamız hakkında daha fazla bilgi edinin →</a></small></p>
-<h3>S: GPU hız numaraları nereden geliyor?</h3>
-<p><strong>Resmi Hashcat kriterleri</strong> (v6.2.6) RTX 5090:</p>
+<p><small><a href="privacy.html">Gizlilik politikamız hakkında daha fazla bilgi →</a></small></p>
+<h3>S: GPU hızları nereden geliyor?</h3>
+<p>Tek bir RTX 5090 üzerinde ölçülen <strong>Hashcat benchmark’ları</strong>, 12 ile çarpılarak:</p>
 <ul>
-<li>Laboratuvar ölçümleri</li>
-<li>Public domain</li>
-<li>Hive Systems 2025 ile birlikte</li>
+<li>MD5, NTLM, SHA-256 ve bcrypt: Specops Software ölçümleri (BleepingComputer tarafından yayımlandı)</li>
+<li>SHA-1: hashcat.net forumundaki benchmark (hashcat v6.2.6)</li>
+<li>Argon2id: tahmin, çünkü yayımlanmış bir RTX 5090 benchmark’ı yok</li>
 </ul>
 <h3>S: Argon2id neden bu kadar yavaş?</h3>
-<p><strong>Bu kasıtlı.</strong>. Argon2id yavaş, hafızalı ve paralelleştirmek için tasarlanmıştır. Bu güçler birçok kaynağı kullanmak için saldırganlar.</p>
-<h3>S: %100 "güvenli" şifreyi geliştirebilir miyiz?</h3>
-<p><strong>Hayır hayır hayır</strong>En iyi şifre bile çalınabilir veya tahmin edilebilir. <strong>Tanımlayıcı strateji</strong> :</p>
+<p><strong>Bilerek.</strong> Argon2id yavaş, bellek açısından maliyetli ve paralelleştirilmesi zor olacak şekilde tasarlanmıştır. Bu, saldırganları çok fazla kaynak kullanmaya zorlar.</p>
+<h3>S: %100 güvenli bir şifre var mı?</h3>
+<p><strong>Hayır.</strong> En iyi şifre bile çalınabilir veya tahmin edilebilir. <strong>Savunma stratejisi</strong>:</p>
 <ul>
-<li>İyi şifre (15+ rastgele karakterler)</li>
-<li>Çok faktörlü doğrulama</li>
-<li>Şifre Yöneticisi</li>
-<li>Muhalefetlerin Verilmesi (Pwned)</li>
+<li>İyi bir şifre (15+ rastgele karakter)</li>
+<li>Çok faktörlü kimlik doğrulama</li>
+<li>Şifre yöneticisi</li>
+<li>Sızıntı kontrolü (Have I Been Pwned)</li>
 </ul>
-<h3>S: Şifremi nasıl geliştiririm?</h3>
-<p><strong>Basit kurallar</strong> :</p>
+<h3>S: Şifremi nasıl güçlendirebilirim?</h3>
+<p><strong>Basit kurallar</strong>:</p>
 <ul>
-<li><strong>Uzunluk uzunluğu</strong> : 15+ karakter (kesinlikle çok büyük)</li>
-<li><strong>Random</strong> : Şifre yöneticisini kullanın</li>
-<li><strong>Benzersiz Benzersiz</strong> : Site başına farklı şifre</li>
-<li><strong>MFA</strong> : Mümkünse enable 2FA doğrulama</li>
+<li><strong>Uzunluk</strong>: 15+ karakter (uzunluk, karmaşıklıktan daha önemlidir)</li>
+<li><strong>Rastgelelik</strong>: bir şifre yöneticisi kullanın</li>
+<li><strong>Benzersizlik</strong>: her site için farklı bir şifre</li>
+<li><strong>Çok faktörlü doğrulama</strong>: mümkünse iki adımlı doğrulamayı etkinleştirin</li>
 </ul>
 </section>
 <section class="doc-section">
-<h2>Sonuç Sonuç Sonuç</h2>
-<p><strong>Time2Crack 3 imkansız adımda çalışır</strong> :</p>
+<h2>Sonuç</h2>
+<p><strong>Time2Crack değişmeyen 3 adımda çalışır</strong>:</p>
 <div class="code-block">
-<pre>1. ANALYSE       → Détecte patterns (dictionnaire, keyboard, etc.)
-2. RANG          → Estime tentatives nécessaires (7 attaques)
-3. TEMPS         → Convertit tentatives en secondes (GPU speeds)</pre>
+<pre>1. ANALİZ  → örüntüleri tespit eder (sözlük, klavye vb.)
+2. SIRA    → gereken deneme sayısını tahmin eder (7 saldırı)
+3. SÜRE    → denemeleri saniyeye çevirir (GPU hızları)</pre>
 </div>
-<p><strong>Key Innovation</strong> : Sıradaki Rigorous ayrılık (düşme) ve zaman (GPU) izin:</p>
+<p><strong>Temel fikir</strong>: sıra (saldırı) ile süre (GPU) arasındaki katı ayrım şunları sağlar:</p>
 <ul>
-<li>GPU hızlarının kolay güncellemesi</li>
-<li>Yeni saldırıların kolay yanı</li>
-<li>modüler ve test edilebilir mimari</li>
+<li>GPU hızlarının kolayca güncellenmesi</li>
+<li>Yeni saldırıların kolayca eklenmesi</li>
+<li>Modüler ve test edilebilir bir mimari</li>
 </ul>
-<p><strong>Sonuç Sonuç</strong> : tahmini <strong>kesin kesin kesin</strong>, <strong>Offline</strong>, <strong>Çok dilli çok dilli çok dilli dilli</strong> Bir şifreyi kırmak için zaman.</p>
-<a class="back-to-top" href="how-time2crack-works.html#top">^ Back to top</a>
+<p><strong>Sonuç</strong>: bir şifreyi kırma süresinin <strong>gerekçeli</strong>, <strong>çevrimdışı</strong> ve <strong>çok dilli</strong> bir tahmini.</p>
+<a class="back-to-top" href="how-time2crack-works.html#top">↑ Başa dön</a>
 </section>
 </main><footer id="site-footer">
-<small class="commit-info">Son: <span id="commit-date">2026-12-10 08:15:01</span> • • <span id="commit-message">Merge origin/codex-site-publish dans fea...</span></small>
+<small class="commit-info">Son: <span id="commit-date">2026-12-10 09:06:57</span> • • <span id="commit-message">chore(seo): sitemap lastmod how-time2cra...</span></small>
 </footer><script src="../includes.js"></script></body></html>

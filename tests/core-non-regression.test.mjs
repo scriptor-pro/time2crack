@@ -508,3 +508,21 @@ test('rankDictionary — mot composé allemand toujours reconnu, bien en dessous
   assert.notEqual(r, null);
   assert.ok(r < Math.pow(26, 14) / 1e6, `rang ${r}`);
 });
+
+// --- Leet + suffixe : le suffixe ne doit pas être « déleeté » avec le mot ---
+
+test('analyzePatterns — mot leet + suffixe chiffres/symboles : mot reconnu, vulnérable à l\'hybride', () => {
+  const words = new Set(['password', 'troubador', 'lovely', 'dragon']);
+  for (const pw of ['P@ssw0rd123', 'Tr0ub4dor&3', 'L0v3ly1', 'Dr4gon2024!']) {
+    const ctx = analyze(pw, words);
+    assert.ok(ctx.dictWord, `${pw} : dictWord`);
+    assert.ok(ctx.hybridVuln, `${pw} : hybridVuln`);
+  }
+});
+
+test('pipeline — P@ssw0rd123 n\'est pas évalué comme de la force brute', () => {
+  const words = new Set(['password']);
+  const rank = estimate('P@ssw0rd123', words);
+  assert.notEqual(rank.best_attack, 'brute');
+  assert.ok(rank.attack_rank < 1e12, `${rank.best_attack} ${Number(rank.attack_rank).toExponential(2)}`);
+});

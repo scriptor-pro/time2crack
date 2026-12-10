@@ -140,7 +140,7 @@ RÉSULTAT (ex. : "2 jours sur GPU, NTLM")</code></pre>
 };
 
 const best = Math.min(...Object.values(results).map(r =&gt; r.rank));
-// → 1e6 (Dictionary attack est la plus rapide)
+// → 1e6 (l'attaque par dictionnaire est la plus rapide)
       </pre>
 </div>
 </section>
@@ -149,7 +149,7 @@ const best = Math.min(...Object.values(results).map(r =&gt; r.rank));
 <h3>Le concept</h3>
 <p>Maintenant qu'on sait qu'il faut <code>rang</code> tentatives, on convertit en <strong>secondes</strong> :</p>
 <div class="code-block">
-<pre>Formule : temps (secondes) = log₁₀(rang) / log₁₀(taux_hachage)</pre>
+<pre>Formule : temps (secondes) = rang / vitesse_de_hachage</pre>
 </div>
 <h3>Les vitesses de hachage (GPU)</h3>
 <p>Time2Crack utilise <strong>vraies vitesses Hashcat</strong> pour 12× RTX 5090 :</p>
@@ -288,7 +288,7 @@ const best = Math.min(...Object.values(results).map(r =&gt; r.rank));
 <ul>
 <li><strong>Vitesse</strong> : 1 000 H/s (très lent = très sûr)</li>
 <li><strong>Type</strong> : Hybrid (temps + mémoire)</li>
-<li><strong>Statut</strong> : ✅ Meilleur choix moderne (NIST 2021)</li>
+<li><strong>Statut</strong> : ✅ Meilleur choix moderne (recommandé par l'OWASP)</li>
 </ul>
 <div class="insight-box">
         Les algorithmes modernes sont <strong>intentionnellement lents</strong>. C'est une feature, pas un bug! MD5 est rapide (mauvais), bcrypt est lent (excellent), Argon2id est encore plus lent (meilleur).
@@ -353,38 +353,39 @@ const best = Math.min(...Object.values(results).map(r =&gt; r.rank));
 <p>C’est le mot de passe de la BD xkcd « Password Strength » (n° 936), celle qui a aussi rendu célèbre « correct horse battery staple ». Voyons ce qu’en fait Time2Crack :</p>
 <h3>Étape 1 : Analyse</h3>
 <div class="code-block">
-<pre>• length : 11 caractères
-• charset : 94 caractères
-• entropy : ~72 bits
-• dictionaryWord : FALSE
-• commonPassword : FALSE
-• maskLike : TRUE
-• looksPassphrase : FALSE</pre>
+<pre>• longueur            : 11 caractères
+• jeu de caractères   : 94 (A-Z, a-z, 0-9, symboles)
+• mot de base         : troubador (Tr0ub4dor avec 0→o et 4→a)
+• suffixe             : &amp;3
+• mot du dictionnaire : oui → l'attaque hybride s'applique
+• phrase de passe     : non</pre>
 </div>
-<h3>Étape 2 : Estimation du rang</h3>
+<h3>Étape 2 : Estimation du rang (nombre d’essais)</h3>
 <div class="code-block">
-<pre>Brute Force  : 94^11 ≈ 5 × 10^21
-Dictionary   : ∞ (pas dans dictionnaire)
-Mask         : ≈ 1.4 trillion
-Markov       : ≈ 10 trillion
-PCFG         : ≈ 50 billion (GAGNANT)
-Combinator   : ∞</pre>
+<pre>Force brute  : 94^11 / 2 ≈ 2,5 × 10^21
+Hybride      : ≈ 2,7 × 10^8   ← attaque la plus rapide
+Dictionnaire : non applicable (forme exacte absente de la liste)
+PCFG         : non applicable (structure L2D1L2D1L3S1D1 trop rare)
+Markov       : non applicable (séquence improbable)
+Masque       : non applicable (chiffres au milieu des lettres)
+Combinator   : non applicable (pas une phrase de passe)</pre>
 </div>
 <h3>Étape 3 : Conversion en temps</h3>
 <div class="example-box">
-<h4>Résultats pour 50 milliards tentatives</h4>
+<h4>Résultats pour 2,7 × 10^8 essais (12 RTX 5090)</h4>
 <ul>
-<li><strong>MD5</strong> : 0.019 secondes</li>
-<li><strong>SHA-256</strong> : 0.15 secondes</li>
-<li><strong>bcrypt</strong> : 3.8 heures</li>
-<li><strong>Argon2id</strong> : 1,6 ans</li>
+<li><strong>MD5</strong> : 0,1 milliseconde</li>
+<li><strong>SHA-256</strong> : 0,8 milliseconde</li>
+<li><strong>bcrypt (coût 5)</strong> : 73 secondes</li>
+<li><strong>Argon2id</strong> : 3 jours</li>
 </ul>
 </div>
 <h3>Conclusion</h3>
 <ul>
-<li>✅ Sûr contre bcrypt/Argon2id (heures → années)</li>
-<li>❌ Craquable en millisecondes contre MD5/SHA-256 sans salt</li>
-<li>📊 Excellent exemple de comment le choix d'algorithme change tout</li>
+<li>Remplacer des lettres par des chiffres qui leur ressemblent (0 pour o, 4 pour a) et ajouter un suffixe font partie des premières règles d’une attaque hybride : cela ne la ralentit presque pas.</li>
+<li>11 caractères de 4 types différents semblent solides, mais le simple calcul 94^11 est trompeur : ce qui compte, c’est la prévisibilité du mot de passe.</li>
+<li>Seul un algorithme de hachage lent fait gagner du temps : moins d’une milliseconde avec MD5, environ trois jours avec Argon2id.</li>
+<li>C’est la leçon de xkcd : plusieurs mots courants tirés au hasard, comme « correct horse battery staple », résistent bien plus longtemps.</li>
 </ul>
 </section>
 <section class="doc-section" id="faq">
@@ -398,11 +399,11 @@ Combinator   : ∞</pre>
 </ul>
 <p><small><a href="privacy.html">En savoir plus sur notre politique de confidentialité →</a></small></p>
 <h3>Q: D'où viennent les chiffres de vitesse GPU ?</h3>
-<p><strong>Hashcat benchmarks officiels</strong> (v6.2.6) sur RTX 5090 :</p>
+<p><strong>Benchmarks Hashcat mesurés sur une RTX 5090</strong>, multipliés par 12 :</p>
 <ul>
-<li>Mesurés en laboratoire</li>
-<li>Public domain</li>
-<li>Alignés avec Hive Systems 2025</li>
+<li>MD5, NTLM, SHA-256 et bcrypt : mesures de Specops Software, publiées par BleepingComputer</li>
+<li>SHA-1 : benchmark du forum hashcat.net (hashcat v6.2.6)</li>
+<li>Argon2id : estimation, aucun benchmark RTX 5090 n’ayant été publié</li>
 </ul>
 <h3>Q: Pourquoi Argon2id est-il si lent ?</h3>
 <p><strong>C'est intentionnel</strong>. Argon2id est conçu pour être lent, memory-hard, et difficile à paralléliser. Cela force les attaquants à utiliser énormément de ressources.</p>
@@ -427,9 +428,9 @@ Combinator   : ∞</pre>
 <h2>Conclusion</h2>
 <p><strong>Time2Crack fonctionne en 3 étapes immuables</strong> :</p>
 <div class="code-block">
-<pre>1. ANALYSE       → Détecte patterns (dictionnaire, keyboard, etc.)
-2. RANG          → Estime tentatives nécessaires (7 attaques)
-3. TEMPS         → Convertit tentatives en secondes (GPU speeds)</pre>
+<pre>1. ANALYSE → détecte les motifs (dictionnaire, clavier, etc.)
+2. RANG    → estime le nombre d'essais (7 attaques)
+3. TEMPS   → convertit les essais en secondes (vitesses GPU)</pre>
 </div>
 <p><strong>Innovation clé</strong> : Séparation rigoureuse entre rang (attaque) et temps (GPU), permettant :</p>
 <ul>
@@ -441,5 +442,5 @@ Combinator   : ∞</pre>
 <a class="back-to-top" href="how-time2crack-works.html#top">↑ Retour au sommet</a>
 </section>
 </main><footer id="site-footer">
-<small class="commit-info">Last: <span id="commit-date">2026-12-10 08:15:01</span> • <span id="commit-message">Merge origin/codex-site-publish dans fea...</span></small>
+<small class="commit-info">Last: <span id="commit-date">2026-12-10 09:06:57</span> • <span id="commit-message">chore(seo): sitemap lastmod how-time2cra...</span></small>
 </footer><script src="../includes.js"></script></body></html>

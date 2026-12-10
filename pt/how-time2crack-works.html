@@ -77,21 +77,21 @@ RESULTADO (ex.: "2 dias em GPU, NTLM")</code></pre>
 <h3>O que estamos a analisar?</h3>
 <p>Antes de calcular o tempo de crack, Time2Crack disseca a senha para detectar:</p>
 <div class="code-block">
-<pre>analyzePatterns(password) retourne {
-  // CHARSET &amp; ENTROPIE
+<pre>analyzePatterns(password) returns {
+  // CHARSET &amp; ENTROPY
   charset: { hasLower, hasUpper, hasDigit, hasSymbol },
   entropy: 52.3,  // bits
 
-  // DÉTECTIONS
+  // DETECTIONS
   patterns: {
-    dictionaryWord: true,      // mot dans dictionnaire
-    commonPassword: false,     // dans HIBP
+    dictionaryWord: true,      // word in the dictionary
+    commonPassword: false,     // in HIBP
     keyboardPattern: false,    // qwerty, asdfgh
     sequencePattern: false,    // abc, 123
     datePattern: false,        // 2024, 12/25
     repeatingPattern: false,   // aaaa, 1111
-    maskLike: true,            // structure prévisible
-    looksPassphrase: true,     // plusieurs mots
+    maskLike: true,            // predictable structure
+    looksPassphrase: true,     // several words
   }
 }</pre>
 </div>
@@ -121,9 +121,9 @@ RESULTADO (ex.: "2 dias em GPU, NTLM")</code></pre>
 <div class="example-box">
 <h4>Exemplo</h4>
 <ul>
-<li><strong>Resistência bruta</strong> em vez <code>abc</code> : 263 = 17.576 tentativas</li>
+<li><strong>Resistência bruta</strong> em vez <code>abc</code> : 26³ = 17.576 tentativas</li>
 <li><strong>Dicionário</strong> em vez <code>password</code> : ~ 1 tentativa</li>
-<li><strong>PCFG</strong> em vez <code>Password123</code> : ~1011 tentativas</li>
+<li><strong>PCFG</strong> em vez <code>Password123</code> : ~10¹¹ tentativas</li>
 </ul>
 </div>
 <h3>Como escolher o ataque vencedor?</h3>
@@ -131,7 +131,7 @@ RESULTADO (ex.: "2 dias em GPU, NTLM")</code></pre>
 <div class="code-block">
 <pre>const results = {
   brute:      { rank: 1e30 },
-  dictionary: { rank: 1e6 },      // GAGNANT
+  dictionary: { rank: 1e6 },      // FASTEST
   hybrid:     { rank: 1e7 },
   mask:       { rank: 1e8 },
   markov:     { rank: 1e9 },
@@ -140,7 +140,7 @@ RESULTADO (ex.: "2 dias em GPU, NTLM")</code></pre>
 };
 
 const best = Math.min(...Object.values(results).map(r =&gt; r.rank));
-// → 1e6 (Dictionary attack est la plus rapide)
+// → 1e6 (the dictionary attack is the fastest)
       </pre>
 </div>
 </section>
@@ -149,7 +149,7 @@ const best = Math.min(...Object.values(results).map(r =&gt; r.rank));
 <h3>O conceito</h3>
 <p>Agora que sabemos que temos de <code>rang</code> tentativas, convertemo-nos para <strong>segundos</strong> :</p>
 <div class="code-block">
-<pre>Formule : temps (secondes) = log₁₀(rang) / log₁₀(taux_hachage)</pre>
+<pre>Fórmula: tempo (segundos) = rank / velocidade_de_hash</pre>
 </div>
 <h3>Velocidades de movimento (GPU)</h3>
 <p>Time2Crack usa <strong>Velocidades verdadeiras Hashcat</strong> para 12× RTX 5090:</p>
@@ -198,33 +198,33 @@ const best = Math.min(...Object.values(results).map(r =&gt; r.rank));
 </div>
 <h3>Exemplo de conversão</h3>
 <div class="example-box">
-<h4>Senha: "senha" (Rang: 1 milhão = 106)</h4>
+<h4>Senha: "senha" (Rang: 1 milhão = 10⁶)</h4>
 <h4>Para MD5 (2.63 TH/s):</h4>
-<p><code>Temps = 10⁶ / (2.63×10¹²) = 0.38 µs</code></p>
+<p><code>Tempo = 10⁶ / (2.63×10¹²) = 0.38 µs</code></p>
 <h4>Para SHA-256 (332 GH/s):</h4>
-<p><code>Temps = 10⁶ / (3.32×10¹¹) = 3.0 µs</code></p>
+<p><code>Tempo = 10⁶ / (3.32×10¹¹) = 3.0 µs</code></p>
 <h4>Para bcrypt (3.66 MH/s):</h4>
-<p><code>Temps = 10⁶ / (3.66×10⁶) = 0.27 s</code></p>
+<p><code>Tempo = 10⁶ / (3.66×10⁶) = 0.27 s</code></p>
 <h4>Para Argon2id (1.000 H/s):</h4>
-<p><code>Temps = 10⁶ / 1 000 = 1 000 s ≈ 17 min</code></p>
+<p><code>Tempo = 10⁶ / 1 000 = 1 000 s ≈ 17 min</code></p>
 </div>
 </section>
 <section class="doc-section" id="attacks">
 <h2>Os 7 ataques implementados</h2>
 <h3><span class="emoji-marker">1</span> Força bruta</h3>
 <p><strong>Conceito</strong> : Teste todas as combinações possíveis</p>
-<div class="code-block"><pre>Formule : rang = charset_size ^ length</pre></div>
-<p><strong>Exemplo</strong> : <code>abc</code> → 263 = 17,576 tentativas</p>
+<div class="code-block"><pre>Fórmula: rank = tamanho_charset ^ comprimento</pre></div>
+<p><strong>Exemplo</strong> : <code>abc</code> → 26³ = 17.576 tentativas</p>
 <p><strong>Muito eficaz para</strong> : senhas curtas e aleatórias</p>
 <p><small><a href="methode/bruteforce.html">Saiba mais sobre Força Bruta →</a></small></p>
 <h3><span class="emoji-marker">2</span> Ataque do Dicionário</h3>
 <p><strong>Conceito</strong> : Teste cada palavra no dicionário</p>
-<div class="code-block"><pre>Formule : rang = taille_dictionnaire</pre></div>
+<div class="code-block"><pre>Fórmula: rank = tamanho_dicionário</pre></div>
 <p><strong>Muito eficaz para</strong> Palavras humanas</p>
 <p><small><a href="methode/dictionary.html">Saiba mais sobre o Ataque do Dicionário →</a></small></p>
 <h3><span class="emoji-marker">3</span> Ataque híbrido</h3>
 <p><strong>Conceito</strong> : Dicionário Palavra + mutações simples</p>
-<div class="code-block"><pre>Formule : rang = taille_dictionnaire × nombre_mutations (~1000)</pre></div>
+<div class="code-block"><pre>Fórmula: rank = tamanho_dicionário × número_de_mutações (~1000)</pre></div>
 <p><strong>Muito eficaz para</strong> : palavras de dicionário + pequenas modificações</p>
 <p><small><a href="methode/hybrid.html">Saiba mais sobre o ataque híbrido →</a></small></p>
 <h3><span class="emoji-marker">4</span> Ataque de Máscara</h3>
@@ -288,7 +288,7 @@ const best = Math.min(...Object.values(results).map(r =&gt; r.rank));
 <ul>
 <li><strong>Velocidade</strong> 1.000 H/s (muito lento = muito seguro)</li>
 <li><strong>Tipo</strong> : Híbrido (tempo + memória)</li>
-<li><strong>Estado</strong> Melhor escolha moderna (NIST 2021)</li>
+<li><strong>Estado</strong> A melhor escolha moderna (recomendada pela OWASP)</li>
 </ul>
 <div class="insight-box">
         Algoritmos modernos são <strong>intencionalmente lento</strong>É um recurso, não um bug! MD5 é rápido (mau), bcrypt é lento (excelente), Argon2id é ainda mais lento (melhor).
@@ -353,38 +353,39 @@ const best = Math.min(...Object.values(results).map(r =&gt; r.rank));
 <p>É a senha da tira xkcd “Password Strength” (n.º 936), a mesma que tornou famosa “correct horse battery staple”. Vejamos o que o Time2Crack faz com ela:</p>
 <h3>Passo 1: Análise</h3>
 <div class="code-block">
-<pre>• length : 11 caractères
-• charset : 94 caractères
-• entropy : ~72 bits
-• dictionaryWord : FALSE
-• commonPassword : FALSE
-• maskLike : TRUE
-• looksPassphrase : FALSE</pre>
+<pre>• comprimento            : 11 caracteres
+• conjunto de caracteres : 94 (A-Z, a-z, 0-9, símbolos)
+• palavra base           : troubador (Tr0ub4dor com 0→o e 4→a)
+• sufixo                 : &amp;3
+• palavra do dicionário  : sim → o ataque híbrido se aplica
+• frase-passe            : não</pre>
 </div>
-<h3>Passo 2: Estimativa de classificação</h3>
+<h3>Passo 2: Estimativa do rank (número de tentativas)</h3>
 <div class="code-block">
-<pre>Brute Force  : 94^11 ≈ 5 × 10^21
-Dictionary   : ∞ (pas dans dictionnaire)
-Mask         : ≈ 1.4 trillion
-Markov       : ≈ 10 trillion
-PCFG         : ≈ 50 billion (GAGNANT)
-Combinator   : ∞</pre>
+<pre>Força bruta  : 94^11 / 2 ≈ 2,5 × 10^21
+Híbrido      : ≈ 2,7 × 10^8   ← ataque mais rápido
+Dicionário   : não aplicável (forma exata ausente da lista)
+PCFG         : não aplicável (estrutura L2D1L2D1L3S1D1 rara demais)
+Markov       : não aplicável (sequência improvável)
+Máscara      : não aplicável (dígitos no meio das letras)
+Combinador   : não aplicável (não é uma frase-passe)</pre>
 </div>
-<h3>Passo 3: Conversão para o Tempo</h3>
+<h3>Passo 3: Conversão em tempo</h3>
 <div class="example-box">
-<h4>Resultados para 50 bilhões de tentativas</h4>
+<h4>Resultados para 2,7 × 10^8 tentativas (12 RTX 5090)</h4>
 <ul>
-<li><strong>MD5</strong> : 0.019 segundos</li>
-<li><strong>SHA-256</strong> 0,15 segundos</li>
-<li><strong>bcrypt</strong> 6. 3 horas</li>
-<li><strong>Argon2id</strong> 1,6 anos</li>
+<li><strong>MD5</strong> : 0,1 milissegundo</li>
+<li><strong>SHA-256</strong> : 0,8 milissegundo</li>
+<li><strong>bcrypt (custo 5)</strong> : 73 segundos</li>
+<li><strong>Argon2id</strong> : 3 dias</li>
 </ul>
 </div>
 <h3>Conclusão</h3>
 <ul>
-<li>• Seguro contra bcrypt/Argon2id (horas → anos)</li>
-<li></li>
-<li></li>
+<li>Trocar letras por dígitos parecidos (0 por o, 4 por a) e acrescentar um sufixo estão entre as primeiras regras de um ataque híbrido: quase não o atrasam.</li>
+<li>11 caracteres de 4 tipos diferentes parecem fortes, mas o simples cálculo 94^11 engana: o que conta é o quanto a senha é previsível.</li>
+<li>Só um algoritmo de hash lento faz ganhar tempo: menos de um milissegundo com MD5, cerca de três dias com Argon2id.</li>
+<li>É a lição do xkcd: várias palavras comuns escolhidas ao acaso, como “correct horse battery staple”, resistem muito mais.</li>
 </ul>
 </section>
 <section class="doc-section" id="faq">
@@ -398,11 +399,11 @@ Combinator   : ∞</pre>
 </ul>
 <p><small><a href="privacy.html">Saiba mais sobre nossa política de privacidade →</a></small></p>
 <h3>P: De onde vêm os números de velocidade da GPU?</h3>
-<p><strong>Parâmetros de referência oficiais do Hashcat</strong> (v6.2.6) em RTX 5090:</p>
+<p><strong>Benchmarks do Hashcat medidos em uma RTX 5090</strong>, multiplicados por 12:</p>
 <ul>
-<li>Medições laboratoriais</li>
-<li>Domínio público</li>
-<li>Alinhamento com sistemas de colmeia 2025</li>
+<li>MD5, NTLM, SHA-256 e bcrypt: medições da Specops Software, publicadas pelo BleepingComputer</li>
+<li>SHA-1: benchmark do fórum hashcat.net (hashcat v6.2.6)</li>
+<li>Argon2id: estimativa, pois nenhum benchmark da RTX 5090 foi publicado</li>
 </ul>
 <h3>P: Por que Argon2id é tão lento?</h3>
 <p><strong>É intencional.</strong>. Argon2id foi projetado para ser lento, difícil de paralelizar e difícil de ser paralelizado. Isso força os atacantes a usar muitos recursos.</p>
@@ -427,9 +428,9 @@ Combinator   : ∞</pre>
 <h2>Conclusão</h2>
 <p><strong>Time2Crack funciona em 3 passos imutáveis</strong> :</p>
 <div class="code-block">
-<pre>1. ANALYSE       → Détecte patterns (dictionnaire, keyboard, etc.)
-2. RANG          → Estime tentatives nécessaires (7 attaques)
-3. TEMPS         → Convertit tentatives en secondes (GPU speeds)</pre>
+<pre>1. ANÁLISE → detecta padrões (dicionário, teclado etc.)
+2. RANK    → estima o número de tentativas (7 ataques)
+3. TEMPO   → converte tentativas em segundos (velocidades de GPU)</pre>
 </div>
 <p><strong>Inovação-chave</strong> : Separação rígida entre linha (ataque) e tempo (GPU), permitindo:</p>
 <ul>
@@ -441,5 +442,5 @@ Combinator   : ∞</pre>
 <a class="back-to-top" href="how-time2crack-works.html#top">↑ Voltar ao topo</a>
 </section>
 </main><footer id="site-footer">
-<small class="commit-info">Último: <span id="commit-date">2026-12-10 08:15:01</span> • <span id="commit-message">Merge origin/codex-site-publish dans fea...</span></small>
+<small class="commit-info">Último: <span id="commit-date">2026-12-10 09:06:57</span> • <span id="commit-message">chore(seo): sitemap lastmod how-time2cra...</span></small>
 </footer><script src="../includes.js"></script></body></html>

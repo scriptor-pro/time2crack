@@ -11,7 +11,7 @@
 'use strict';
 
 import { passwordLength } from '../charset.js';
-import { rankMask } from './mask.js';
+import { commonWordCount } from './mask.js';
 import { uppercaseCost } from './uppercase.js';
 
 // Top passwords dans l'ordre de fréquence RockYou/HIBP.
@@ -128,19 +128,21 @@ function segmentGermanCompound(word, dictWords) {
   return null;
 }
 
-function rankGermanCompound(password, dictWords) {
+// Coût d'un mot composé = produit des coûts des morceaux (attaque combinator, comme
+// core/rank/combinator.js) : nombre de mots courants de la longueur de chaque morceau,
+// ou nombre de suffixes pour un suffixe. Avant le 2026-12-10, le coût était celui d'UN mot
+// courant de la longueur totale : « correcthorsebatterystaple » obtenait le rang 51.
+function rankGermanCompound(password, dictWords, lang = 'de') {
   const split = segmentGermanCompound(password, dictWords);
   if (!split || split.length < 2) return null;
 
-  const maskRank = rankMask(password, 'de').rank;
-  if (maskRank === null) return null;
-
-  const pieces = split.length;
-  const piecePenalty = pieces === 2 ? 0.25 : pieces === 3 ? 0.16 : 0.10;
-  const suffixPenalty = GERMAN_SUFFIXES.has(split[split.length - 1]) ? 0.75 : 1;
-  const rank = Math.round(maskRank * piecePenalty * suffixPenalty);
-
-  return { rank: Math.max(1, rank), model: 'dictionary' };
+  let rank = 1;
+  for (const piece of split) {
+    rank *= GERMAN_SUFFIXES.has(piece) && !dictWords.has(piece)
+      ? GERMAN_SUFFIXES.size
+      : commonWordCount([...piece].length, lang);
+  }
+  return { rank: Math.max(1, Math.round(rank)), model: 'dictionary' };
 }
 
 /**
@@ -150,7 +152,7 @@ function rankGermanCompound(password, dictWords) {
  * @param {Set<string>|null} dictWords - Mots du dictionnaire chargé (optionnel)
  * @returns {{ rank: number, model: 'dictionary' } | { rank: null, model: 'dictionary' }}
  */
-export function rankDictionary(password, dictWords = null) {
+export function rankDictionary(password, dictWords = null, lang = 'de') {
   const lower = password.toLowerCase();
   const deleeted = deleet(password);
   const alpha = password.replace(/[^a-zA-Z]/g, '');
@@ -173,13 +175,13 @@ export function rankDictionary(password, dictWords = null) {
     if (dictWords.has(lower) || dictWords.has(deleeted)) {
       const mid = Math.floor(dictWords.size / 2);
       if (passwordLength(password) >= 9) {
-        const compound = rankGermanCompound(password, dictWords);
+        const compound = rankGermanCompound(password, dictWords, lang);
         if (compound && compound.rank < mid) return { rank: compound.rank * uCost, model: 'dictionary' };
       }
       return { rank: mid * uCost, model: 'dictionary' };
     }
 
-    const compound = rankGermanCompound(password, dictWords);
+    const compound = rankGermanCompound(password, dictWords, lang);
     if (compound) return { rank: compound.rank * uCost, model: 'dictionary' };
   }
 

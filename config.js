@@ -24,6 +24,8 @@ export const AppConfig = {
   markovLoaded: false,
   pcfgLoaded: false,
   modelsLoading: null,
+  modelsLang: null,
+  modelsFailed: false,
 
   // Helper to update language
   setLanguage(newLang) {

@@ -470,3 +470,41 @@ test('rankPCFG — données dans un autre format : non applicable, sans exceptio
   assert.equal(rankPCFG('password123', pcfgDict).rank, null);
   initPCFG(null);
 });
+
+// --- Masque : la partie lettres ne compte comme un mot que si c'en est un ---
+
+test('rankMask — lettres hors dictionnaire : espace 26^n, pas le nombre de mots courants', () => {
+  const words = new Set(['sunshine']);
+  const r = rankMask('qwhzkxvbnmtrpl', 'en', words).rank;
+  assert.ok(r >= Math.pow(26, 14) / 2 * 0.99, `rang ${r.toExponential(2)}`);
+});
+
+test('rankMask — mot du dictionnaire + chiffres : calibration « mots courants » conservée', () => {
+  const words = new Set(['sunshine']);
+  const withDict = rankMask('sunshine1', 'en', words).rank;
+  assert.ok(withDict < Math.pow(26, 8), `rang ${withDict.toExponential(2)}`);
+});
+
+test('rankMask — dictionnaire absent : pas de gain par rapport à 26^n', () => {
+  const r = rankMask('Xkqzvbnm1!', 'en').rank;
+  assert.ok(r >= 26 * Math.pow(26, 7) * 10 * 32 / 2 * 0.99, `rang ${r.toExponential(2)}`);
+});
+
+test('pipeline — 14 minuscules aléatoires : la meilleure attaque n\'est pas un masque instantané', () => {
+  const rank = estimate('qwhzkxvbnmtrpl', dictWords);
+  assert.ok(rank.attack_rank > 1e15, `${rank.best_attack} ${Number(rank.attack_rank).toExponential(2)}`);
+});
+
+// --- Mots composés : coût = produit des morceaux, pas « un mot courant de longueur totale » ---
+
+test('rankDictionary — 4 mots accolés : coût multiplicatif, pas un mot courant de 25 lettres', () => {
+  const r = rankDictionary('correcthorsebatterystaple', dictWords).rank;
+  assert.ok(r > 1e15, `rang ${r}`);
+});
+
+test('rankDictionary — mot composé allemand toujours reconnu, bien en dessous de 26^n', () => {
+  const words = new Set(['fussball', 'verein']);
+  const r = rankDictionary('fussballverein', words).rank;
+  assert.notEqual(r, null);
+  assert.ok(r < Math.pow(26, 14) / 1e6, `rang ${r}`);
+});

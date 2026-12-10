@@ -27,6 +27,7 @@ const isLangPage = /\/(fr|en|es|pt|de|it|tr|pl|nl)\//.test(window.location.pathn
       dictLoaded: (e) => `✅ ${e} mots chargés`,
       dictError: (e) => `❌ Erreur: ${e}`,
       dictLoading: "Chargement du dictionnaire…",
+      modelLoading: "Chargement du modèle…",
       dictReady: (e) => `Prêt — dictionnaire ${e} mots chargé.`,
       initError: (e) => `Erreur critique : ${e}`,
       initErrorBottom: (e) => `Erreur d'initialisation : ${e}`,
@@ -83,6 +84,7 @@ const isLangPage = /\/(fr|en|es|pt|de|it|tr|pl|nl)\//.test(window.location.pathn
       dictLoaded: (e) => `✅ ${e} words loaded`,
       dictError: (e) => `❌ Error: ${e}`,
       dictLoading: "Loading dictionary…",
+      modelLoading: "Loading model…",
       dictReady: (e) => `Ready — ${e} word dictionary loaded.`,
       initError: (e) => `Critical error: ${e}`,
       initErrorBottom: (e) => `Initialization error: ${e}`,
@@ -139,6 +141,7 @@ const isLangPage = /\/(fr|en|es|pt|de|it|tr|pl|nl)\//.test(window.location.pathn
       dictLoaded: (e) => `✅ ${e} woorden geladen`,
       dictError: (e) => `❌ Fout: ${e}`,
       dictLoading: "Woordenboek laden…",
+      modelLoading: "Model laden…",
       dictReady: (e) => `Gereed — woordenboek met ${e} woorden geladen.`,
       initError: (e) => `Kritieke fout: ${e}`,
       initErrorBottom: (e) => `Initialisatiefout: ${e}`,
@@ -195,6 +198,7 @@ const isLangPage = /\/(fr|en|es|pt|de|it|tr|pl|nl)\//.test(window.location.pathn
       dictLoaded: (e) => `✅ ${e} słów załadowanych`,
       dictError: (e) => `❌ Błąd: ${e}`,
       dictLoading: "Wczytywanie słownika…",
+      modelLoading: "Wczytywanie modelu…",
       dictReady: (e) => `Gotowo — słownik z ${e} słowami załadowany.`,
       initError: (e) => `Błąd krytyczny: ${e}`,
       initErrorBottom: (e) => `Błąd inicjalizacji: ${e}`,
@@ -251,6 +255,7 @@ const isLangPage = /\/(fr|en|es|pt|de|it|tr|pl|nl)\//.test(window.location.pathn
       dictLoaded: (e) => `✅ ${e} kelime yüklendi`,
       dictError: (e) => `❌ Hata: ${e}`,
       dictLoading: "Sözlük yükleniyor…",
+      modelLoading: "Model yükleniyor…",
       dictReady: (e) => `Hazır — ${e} kelimeli sözlük yüklendi.`,
       initError: (e) => `Kritik hata: ${e}`,
       initErrorBottom: (e) => `Başlatma hatası: ${e}`,
@@ -307,6 +312,7 @@ const isLangPage = /\/(fr|en|es|pt|de|it|tr|pl|nl)\//.test(window.location.pathn
       dictLoaded: (e) => `✅ ${e} palabras cargadas`,
       dictError: (e) => `❌ Error: ${e}`,
       dictLoading: "Cargando diccionario…",
+      modelLoading: "Cargando modelo…",
       dictReady: (e) => `Listo — diccionario con ${e} palabras cargado.`,
       initError: (e) => `Error crítico: ${e}`,
       initErrorBottom: (e) => `Error de inicialización: ${e}`,
@@ -363,6 +369,7 @@ const isLangPage = /\/(fr|en|es|pt|de|it|tr|pl|nl)\//.test(window.location.pathn
       dictLoaded: (e) => `✅ ${e} palavras carregadas`,
       dictError: (e) => `❌ Erro: ${e}`,
       dictLoading: "Carregando dicionário…",
+      modelLoading: "Carregando modelo…",
       dictReady: (e) => `Pronto — dicionário com ${e} palavras carregado.`,
       initError: (e) => `Erro crítico: ${e}`,
       initErrorBottom: (e) => `Erro de inicialização: ${e}`,
@@ -419,6 +426,7 @@ const isLangPage = /\/(fr|en|es|pt|de|it|tr|pl|nl)\//.test(window.location.pathn
       dictLoaded: (e) => `✅ ${e} Wörter geladen`,
       dictError: (e) => `❌ Fehler: ${e}`,
       dictLoading: "Wörterbuch wird geladen…",
+      modelLoading: "Modell wird geladen…",
       dictReady: (e) => `Bereit — Wörterbuch mit ${e} Wörtern geladen.`,
       initError: (e) => `Kritischer Fehler: ${e}`,
       initErrorBottom: (e) => `Initialisierungsfehler: ${e}`,
@@ -475,6 +483,7 @@ const isLangPage = /\/(fr|en|es|pt|de|it|tr|pl|nl)\//.test(window.location.pathn
       dictLoaded: (e) => `✅ ${e} parole caricate`,
       dictError: (e) => `❌ Errore: ${e}`,
       dictLoading: "Caricamento dizionario…",
+      modelLoading: "Caricamento modello…",
       dictReady: (e) => `Pronto — dizionario con ${e} parole caricato.`,
       initError: (e) => `Errore critico: ${e}`,
       initErrorBottom: (e) => `Errore di inizializzazione: ${e}`,
@@ -529,6 +538,10 @@ const isLangPage = /\/(fr|en|es|pt|de|it|tr|pl|nl)\//.test(window.location.pathn
 function t() {
   return I[AppConfig.lang];
 }
+// Modèles Markov/PCFG pas encore prêts pour la langue courante (et chargement non abandonné)
+function modelsPending() {
+  return !AppConfig.modelsFailed && (!AppConfig.markovLoaded || !AppConfig.pcfgLoaded || AppConfig.modelsLang !== AppConfig.lang);
+}
 function explainWhyNotApplicable(e, o, a) {
   const n = a.details[e],
     r = t();
@@ -546,9 +559,11 @@ function explainWhyNotApplicable(e, o, a) {
     case "mask":
       return r.noMaskPattern;
     case "pcfg":
+      if (modelsPending()) return r.modelLoading;
+      if (AppConfig.modelsFailed) return r.pcfgNotLoaded;
       return n?.skeleton ? r.skeletonOOD(n.skeleton) : r.pcfgNotLoaded;
     case "markov":
-      return r.markovNotLoaded;
+      return modelsPending() ? r.modelLoading : r.markovNotLoaded;
     default:
       return r.notApplicable;
   }
@@ -628,7 +643,7 @@ async function loadDictionary(e = AppConfig.lang) {
   }
 }
 async function lazyLoadModels(e = AppConfig.lang) {
-  if (!AppConfig.markovLoaded || !AppConfig.pcfgLoaded || AppConfig.dictLang !== e)
+  if (!AppConfig.markovLoaded || !AppConfig.pcfgLoaded || AppConfig.modelsLang !== e)
     return AppConfig.modelsLoading
       ? (console.log("[Time2Crack] Models loading in progress, reusing Promise"),
         void (await AppConfig.modelsLoading))
@@ -660,6 +675,7 @@ async function lazyLoadModels(e = AppConfig.lang) {
               initPCFG(r),
               (AppConfig.markovLoaded = true),
               (AppConfig.pcfgLoaded = true),
+              (AppConfig.modelsLang = e),
               console.log(`[Time2Crack] Models initialized for ${e}`));
           } catch (e2) {
             throw (
@@ -679,7 +695,8 @@ const SECOND = 1,
   MONTH = 2592e3,
   YEAR = 31536e3,
   CENTURY = 100 * YEAR,
-  MILLENIUM = 1e3 * YEAR;
+  MILLENIUM = 1e3 * YEAR,
+  UNIVERSE_AGE = 138e8 * YEAR; // 13,8 milliards d'années
 // Forme du mot selon la langue : chaîne invariable, [singulier, pluriel] ou formes Intl.PluralRules
 function plural(e, t2) {
   if ("string" == typeof t2) return t2;
@@ -697,7 +714,7 @@ function formatNumber(e, digits = 1) {
 }
 function formatSeconds(e) {
   const o = t();
-  if (!isFinite(e) || e > 1e30) return o.overUniverse;
+  if (!isFinite(e) || e > UNIVERSE_AGE) return o.overUniverse;
   if (e < 1e-3) return o.underMs;
   if (e < 1) return `${formatNumber(1e3 * e, 0)} ms`;
   if (e < 60) return `${formatNumber(e)} s`;
@@ -873,13 +890,13 @@ function analyze(e) {
     i = getAttackLabel(a.best_attack);
   const s = a.best_attack_seconds ?? null,
     d = null !== s ? formatSeconds(s) : "—",
-    // Tant que le dictionnaire n'est pas chargé, le temps est provisoire (attaques sans dictionnaire)
-    provisional = !AppConfig.dictWords,
+    // Tant que le dictionnaire ou les modèles Markov/PCFG ne sont pas chargés, le temps est provisoire
+    provisional = !AppConfig.dictWords || modelsPending(),
     showTime = (el) => {
       ((el.textContent = d),
         (el.className = null !== s ? timeClass(s) : ""),
         el.classList.toggle("is-provisional", provisional),
-        provisional ? (el.title = t().dictLoading) : el.removeAttribute("title"));
+        provisional ? (el.title = AppConfig.dictWords ? t().modelLoading : t().dictLoading) : el.removeAttribute("title"));
     };
   // Accueil : ligne « Ce mot de passe résistera : … » sous le champ
   quick && (showTime(document.getElementById("quick-result-time")), (quick.hidden = false));
@@ -915,20 +932,24 @@ function analyze(e) {
         looksPassphrase: a.context.looksPassphrase,
       },
     }),
-    !AppConfig.markovLoaded || !AppConfig.pcfgLoaded)
+    modelsPending() && !AppConfig.modelsLoading)
   ) {
-    !a.context.dictWord &&
-      !a.context.hybridVuln &&
-      e.length > 8 &&
-      (console.log(`[Time2Crack] Password looks random, lazy-loading models for ${AppConfig.lang}...`),
-      lazyLoadModels(AppConfig.lang)
-        .then(() => {
-          // Modèles Markov/PCFG prêts : recalcul si le mot de passe n'a pas changé
-          document.getElementById("pw-input")?.value === e && analyze(e);
-        })
-        .catch((e2) => {
+    // Modèles Markov/PCFG chargés dès la première saisie, quel que soit le mot de passe :
+    // sinon le résultat dépendrait de ce qui a été tapé avant.
+    console.log(`[Time2Crack] Lazy-loading models for ${AppConfig.lang}...`);
+    lazyLoadModels(AppConfig.lang)
+      .then(() => {
+        // Modèles prêts : recalcul avec la saisie courante
+        const v = document.getElementById("pw-input")?.value;
+        v && analyze(v);
+      })
+      .catch((e2) => {
+        // Échec (hors ligne…) : on n'insiste pas, résultat définitif sans Markov/PCFG
+        AppConfig.modelsFailed = true;
         console.warn("[Time2Crack] Could not load probabilistic models:", e2.message);
-      }));
+        const v = document.getElementById("pw-input")?.value;
+        v && analyze(v);
+      });
   }
 }
 async function loadI18nJSON() {
@@ -1040,7 +1061,8 @@ async function init() {
             AppConfig.setLanguage(a2),
             (AppConfig.markovLoaded = false),
             (AppConfig.pcfgLoaded = false),
-            (AppConfig.modelsLoading = null));
+            (AppConfig.modelsLoading = null),
+            (AppConfig.modelsFailed = false));
           const i2 = document.getElementById("lang-label");
           (i2 && (i2.textContent = LANG_NAMES[a2] || a2), updateStaticStrings());
           try {

@@ -133,9 +133,15 @@ export function analyzePatterns(password, dictWords = null) {
     const cleanedForDeleet = lower.replace(/[^\p{L}0-9@$]/gu, ''); // Keep letters + leet symbols
     const strippedViaDeleet = deleet(cleanedForDeleet).replace(/[^\p{L}]/gu, '');
 
+    // Mot leet entouré d'un préfixe/suffixe (chiffres, symboles) : on retire les affixes
+    // AVANT de déleeter, sinon le suffixe est converti avec le mot
+    // ("Tr0ub4dor&3" → "troubadore", "P@ssw0rd123" → "passwordie" : non reconnus).
+    const coreViaAffixes = deleet(lower.replace(/^[^\p{L}]+|[^\p{L}]+$/gu, '')).replace(/[^\p{L}]/gu, '');
+
     dictWord = dictWords.has(lower)
             || dictWords.has(deleeted)
-            || (strippedViaDeleet.length >= 4 && dictWords.has(strippedViaDeleet));
+            || (strippedViaDeleet.length >= 4 && dictWords.has(strippedViaDeleet))
+            || (coreViaAffixes.length >= 4 && dictWords.has(coreViaAffixes));
 
     // Cherche aussi dans les segments séparés par ponctuation/symboles
     // PRESERVES accents — français a des lettres accentuées essentielles

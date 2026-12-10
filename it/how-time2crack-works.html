@@ -354,10 +354,10 @@ const best = Math.min(...Object.values(results).map(r =&gt; r.rank));
 <h3>Passo 1: Analisi</h3>
 <div class="code-block">
 <pre>• lunghezza             : 11 caratteri
-• set di caratteri      : 94 (maiuscole, minuscole, cifre, simboli)
+• set di caratteri      : 94 (A-Z, a-z, 0-9, simboli)
 • parola base           : troubador (Tr0ub4dor con 0→o e 4→a)
 • suffisso              : &amp;3
-• parola del dizionario : sì → si applica l’attacco ibrido
+• parola del dizionario : sì → si applica l'attacco ibrido
 • passphrase            : no</pre>
 </div>
 <h3>Passo 2: Stima del rango (numero di tentativi)</h3>
@@ -365,7 +365,7 @@ const best = Math.min(...Object.values(results).map(r =&gt; r.rank));
 <pre>Forza bruta  : 94^11 / 2 ≈ 2,5 × 10^21
 Ibrido       : ≈ 2,7 × 10^8   ← attacco più rapido
 Dizionario   : non applicabile (forma esatta assente dalla lista)
-PCFG         : non applicabile (struttura L2D1L2D1L3S1D1 troppo rara)
+PCFG         : non applicabile (struttura L2D1L2D1L3S1D1 rarissima)
 Markov       : non applicabile (sequenza improbabile)
 Maschera     : non applicabile (cifre in mezzo alle lettere)
 Combinatore  : non applicabile (non è una passphrase)</pre>
@@ -442,5 +442,5 @@ Combinatore  : non applicabile (non è una passphrase)</pre>
 <a class="back-to-top" href="how-time2crack-works.html#top">↑ Torna all'inizio</a>
 </section>
 </main><footer id="site-footer">
-<small class="commit-info">Ultimo: <span id="commit-date">2026-12-10 08:53:50</span> • <span id="commit-message">chore(seo): sitemap lastmod des pages ho...</span></small>
+<small class="commit-info">Ultimo: <span id="commit-date">2026-12-10 08:55:01</span> • <span id="commit-message">docs(how-it-works): exemple Tr0ub4dor&amp;3 ...</span></small>
 </footer><script src="../includes.js"></script></body></html>

@@ -140,7 +140,7 @@ RÉSULTAT (ex. : "2 jours sur GPU, NTLM")</code></pre>
 };
 
 const best = Math.min(...Object.values(results).map(r =&gt; r.rank));
-// → 1e6 (Dictionary attack est la plus rapide)
+// → 1e6 (l'attaque par dictionnaire est la plus rapide)
       </pre>
 </div>
 </section>
@@ -149,7 +149,7 @@ const best = Math.min(...Object.values(results).map(r =&gt; r.rank));
 <h3>Le concept</h3>
 <p>Maintenant qu'on sait qu'il faut <code>rang</code> tentatives, on convertit en <strong>secondes</strong> :</p>
 <div class="code-block">
-<pre>Formule : temps (secondes) = log₁₀(rang) / log₁₀(taux_hachage)</pre>
+<pre>Formule : temps (secondes) = rang / vitesse_de_hachage</pre>
 </div>
 <h3>Les vitesses de hachage (GPU)</h3>
 <p>Time2Crack utilise <strong>vraies vitesses Hashcat</strong> pour 12× RTX 5090 :</p>
@@ -288,7 +288,7 @@ const best = Math.min(...Object.values(results).map(r =&gt; r.rank));
 <ul>
 <li><strong>Vitesse</strong> : 1 000 H/s (très lent = très sûr)</li>
 <li><strong>Type</strong> : Hybrid (temps + mémoire)</li>
-<li><strong>Statut</strong> : ✅ Meilleur choix moderne (NIST 2021)</li>
+<li><strong>Statut</strong> : ✅ Meilleur choix moderne (recommandé par l'OWASP)</li>
 </ul>
 <div class="insight-box">
         Les algorithmes modernes sont <strong>intentionnellement lents</strong>. C'est une feature, pas un bug! MD5 est rapide (mauvais), bcrypt est lent (excellent), Argon2id est encore plus lent (meilleur).
@@ -399,11 +399,11 @@ Combinator   : non applicable (pas une phrase de passe)</pre>
 </ul>
 <p><small><a href="privacy.html">En savoir plus sur notre politique de confidentialité →</a></small></p>
 <h3>Q: D'où viennent les chiffres de vitesse GPU ?</h3>
-<p><strong>Hashcat benchmarks officiels</strong> (v6.2.6) sur RTX 5090 :</p>
+<p><strong>Benchmarks Hashcat mesurés sur une RTX 5090</strong>, multipliés par 12 :</p>
 <ul>
-<li>Mesurés en laboratoire</li>
-<li>Public domain</li>
-<li>Alignés avec Hive Systems 2025</li>
+<li>MD5, NTLM, SHA-256 et bcrypt : mesures de Specops Software, publiées par BleepingComputer</li>
+<li>SHA-1 : benchmark du forum hashcat.net (hashcat v6.2.6)</li>
+<li>Argon2id : estimation, aucun benchmark RTX 5090 n’ayant été publié</li>
 </ul>
 <h3>Q: Pourquoi Argon2id est-il si lent ?</h3>
 <p><strong>C'est intentionnel</strong>. Argon2id est conçu pour être lent, memory-hard, et difficile à paralléliser. Cela force les attaquants à utiliser énormément de ressources.</p>
@@ -428,9 +428,9 @@ Combinator   : non applicable (pas une phrase de passe)</pre>
 <h2>Conclusion</h2>
 <p><strong>Time2Crack fonctionne en 3 étapes immuables</strong> :</p>
 <div class="code-block">
-<pre>1. ANALYSE       → Détecte patterns (dictionnaire, keyboard, etc.)
-2. RANG          → Estime tentatives nécessaires (7 attaques)
-3. TEMPS         → Convertit tentatives en secondes (GPU speeds)</pre>
+<pre>1. ANALYSE → détecte les motifs (dictionnaire, clavier, etc.)
+2. RANG    → estime le nombre d'essais (7 attaques)
+3. TEMPS   → convertit les essais en secondes (vitesses GPU)</pre>
 </div>
 <p><strong>Innovation clé</strong> : Séparation rigoureuse entre rang (attaque) et temps (GPU), permettant :</p>
 <ul>
@@ -442,5 +442,5 @@ Combinator   : non applicable (pas une phrase de passe)</pre>
 <a class="back-to-top" href="how-time2crack-works.html#top">↑ Retour au sommet</a>
 </section>
 </main><footer id="site-footer">
-<small class="commit-info">Last: <span id="commit-date">2026-12-10 08:55:01</span> • <span id="commit-message">docs(how-it-works): exemple Tr0ub4dor&amp;3 ...</span></small>
+<small class="commit-info">Last: <span id="commit-date">2026-12-10 09:06:27</span> • <span id="commit-message">docs(how-it-works): erreurs de fond corr...</span></small>
 </footer><script src="../includes.js"></script></body></html>

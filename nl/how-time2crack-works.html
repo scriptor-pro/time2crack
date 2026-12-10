@@ -77,21 +77,21 @@ RESULTAAT (bv. "2 dagen op GPU, NTLM")</code></pre>
 <h3>Wat analyseren we?</h3>
 <p>Voordat de cracktijd wordt berekend, ontleedt Time2Crack het wachtwoord om te detecteren:</p>
 <div class="code-block">
-<pre>analyzePatterns(password) retourne {
-  // CHARSET &amp; ENTROPIE
+<pre>analyzePatterns(password) returns {
+  // CHARSET &amp; ENTROPY
   charset: { hasLower, hasUpper, hasDigit, hasSymbol },
   entropy: 52.3,  // bits
 
-  // DÉTECTIONS
+  // DETECTIONS
   patterns: {
-    dictionaryWord: true,      // mot dans dictionnaire
-    commonPassword: false,     // dans HIBP
+    dictionaryWord: true,      // word in the dictionary
+    commonPassword: false,     // in HIBP
     keyboardPattern: false,    // qwerty, asdfgh
     sequencePattern: false,    // abc, 123
     datePattern: false,        // 2024, 12/25
     repeatingPattern: false,   // aaaa, 1111
-    maskLike: true,            // structure prévisible
-    looksPassphrase: true,     // plusieurs mots
+    maskLike: true,            // predictable structure
+    looksPassphrase: true,     // several words
   }
 }</pre>
 </div>
@@ -121,9 +121,9 @@ RESULTAAT (bv. "2 dagen op GPU, NTLM")</code></pre>
 <div class="example-box">
 <h4>Voorbeeld</h4>
 <ul>
-<li><strong>Brutosterkte</strong> voor <code>abc</code> : 263 = 17,576 pogingen</li>
+<li><strong>Brute force</strong> voor <code>abc</code> : 26³ = 17.576 pogingen</li>
 <li><strong>Woordenboek</strong> voor <code>password</code> : ~1 poging</li>
-<li><strong>PCFG</strong> voor <code>Password123</code> : ~1011 pogingen</li>
+<li><strong>PCFG</strong> voor <code>Password123</code> : ~10¹¹ pogingen</li>
 </ul>
 </div>
 <h3>Hoe kies je de winnende aanval?</h3>
@@ -131,7 +131,7 @@ RESULTAAT (bv. "2 dagen op GPU, NTLM")</code></pre>
 <div class="code-block">
 <pre>const results = {
   brute:      { rank: 1e30 },
-  dictionary: { rank: 1e6 },      // GAGNANT
+  dictionary: { rank: 1e6 },      // FASTEST
   hybrid:     { rank: 1e7 },
   mask:       { rank: 1e8 },
   markov:     { rank: 1e9 },
@@ -140,7 +140,7 @@ RESULTAAT (bv. "2 dagen op GPU, NTLM")</code></pre>
 };
 
 const best = Math.min(...Object.values(results).map(r =&gt; r.rank));
-// → 1e6 (Dictionary attack est la plus rapide)
+// → 1e6 (the dictionary attack is the fastest)
       </pre>
 </div>
 </section>
@@ -149,7 +149,7 @@ const best = Math.min(...Object.values(results).map(r =&gt; r.rank));
 <h3>Het concept</h3>
 <p>Nu we weten dat we moeten <code>rang</code> pogingen, we converteren naar <strong>seconden</strong> :</p>
 <div class="code-block">
-<pre>Formule : temps (secondes) = log₁₀(rang) / log₁₀(taux_hachage)</pre>
+<pre>Formule: tijd (seconden) = rang / hashsnelheid</pre>
 </div>
 <h3>Hashing snelheden (GPU)</h3>
 <p>Time2Crack-toepassingen <strong>echte snelheden Hashcat</strong> voor 12× RTX 5090:</p>
@@ -198,33 +198,33 @@ const best = Math.min(...Object.values(results).map(r =&gt; r.rank));
 </div>
 <h3>Voorbeeld van conversie</h3>
 <div class="example-box">
-<h4>Wachtwoord: "wachtwoord" (rang: 1 miljoen = 106)</h4>
+<h4>Wachtwoord: "wachtwoord" (rang: 1 miljoen = 10⁶)</h4>
 <h4>Voor MD5 (2.63 TH/s):</h4>
-<p><code>Temps = 10⁶ / (2.63×10¹²) = 0.38 µs</code></p>
+<p><code>Tijd = 10⁶ / (2.63×10¹²) = 0.38 µs</code></p>
 <h4>Voor SHA-256 (332 GH/s):</h4>
-<p><code>Temps = 10⁶ / (3.32×10¹¹) = 3.0 µs</code></p>
+<p><code>Tijd = 10⁶ / (3.32×10¹¹) = 3.0 µs</code></p>
 <h4>Voor bcrypt (3,66 MH/s):</h4>
-<p><code>Temps = 10⁶ / (3.66×10⁶) = 0.27 s</code></p>
+<p><code>Tijd = 10⁶ / (3.66×10⁶) = 0.27 s</code></p>
 <h4>Voor Argon2id (1.000 H/s):</h4>
-<p><code>Temps = 10⁶ / 1 000 = 1 000 s ≈ 17 min</code></p>
+<p><code>Tijd = 10⁶ / 1 000 = 1 000 s ≈ 17 min</code></p>
 </div>
 </section>
 <section class="doc-section" id="attacks">
 <h2>De 7 uitgevoerde aanvallen</h2>
-<h3><span class="emoji-marker">1</span> Brutokracht</h3>
+<h3><span class="emoji-marker">1</span> Brute force</h3>
 <p><strong>Onderwerp</strong> : Test alle mogelijke combinaties</p>
-<div class="code-block"><pre>Formule : rang = charset_size ^ length</pre></div>
-<p><strong>Voorbeeld</strong> : <code>abc</code> → 263 = 17,576 pogingen</p>
+<div class="code-block"><pre>Formule: rang = tekensetgrootte ^ lengte</pre></div>
+<p><strong>Voorbeeld</strong> : <code>abc</code> → 26³ = 17.576 pogingen</p>
 <p><strong>Zeer effectief voor</strong> : korte en willekeurige wachtwoorden</p>
 <p><small><a href="methode/bruteforce.html">Meer informatie over Brute Force →</a></small></p>
 <h3><span class="emoji-marker">2</span> Woordenboekaanval</h3>
 <p><strong>Onderwerp</strong> : Test elk woord in het woordenboek</p>
-<div class="code-block"><pre>Formule : rang = taille_dictionnaire</pre></div>
+<div class="code-block"><pre>Formule: rang = woordenboekgrootte</pre></div>
 <p><strong>Zeer effectief voor</strong> Menselijke woorden</p>
 <p><small><a href="methode/dictionary.html">Meer informatie over woordenboekaanval →</a></small></p>
 <h3><span class="emoji-marker">3</span> Hybride aanval</h3>
 <p><strong>Onderwerp</strong> : Woordenboek Word + eenvoudige mutaties</p>
-<div class="code-block"><pre>Formule : rang = taille_dictionnaire × nombre_mutations (~1000)</pre></div>
+<div class="code-block"><pre>Formule: rang = woordenboekgrootte × aantal_mutaties (~1000)</pre></div>
 <p><strong>Zeer effectief voor</strong> : woordenboek woorden + kleine wijzigingen</p>
 <p><small><a href="methode/hybrid.html">Meer informatie over Hybrid Attack →</a></small></p>
 <h3><span class="emoji-marker">4</span> Maskeraanval</h3>
@@ -288,7 +288,7 @@ const best = Math.min(...Object.values(results).map(r =&gt; r.rank));
 <ul>
 <li><strong>Snelheid</strong> 1.000 H/s (zeer langzaam = zeer veilig)</li>
 <li><strong>Type</strong> : Hybrid (tijd + geheugen)</li>
-<li><strong>Status</strong> Beste moderne keuze (NIST 2021)</li>
+<li><strong>Status</strong> Beste moderne keuze (aanbevolen door OWASP)</li>
 </ul>
 <div class="insight-box">
         Moderne algoritmen zijn <strong>opzettelijk langzaam</strong>Het is een functie, geen bug! MD5 is snel (slecht), bcrypt is traag (uitstekend), Argon2id is nog langzamer (beste).
@@ -399,11 +399,11 @@ Combinator   : niet van toepassing (geen wachtwoordzin)</pre>
 </ul>
 <p><small><a href="privacy.html">Meer informatie over ons privacybeleid →</a></small></p>
 <h3>V: Waar komen GPU snelheidsnummers vandaan?</h3>
-<p><strong>Officiële benchmarks voor Hashcat</strong> (v6.2.6) betreffende RTX 5090:</p>
+<p><strong>Hashcat-benchmarks gemeten op één RTX 5090</strong>, vermenigvuldigd met 12:</p>
 <ul>
-<li>Laboratoriummetingen</li>
-<li>Openbaar domein</li>
-<li>Uitlijning met bijenkorven 2025</li>
+<li>MD5, NTLM, SHA-256 en bcrypt: metingen van Specops Software, gepubliceerd door BleepingComputer</li>
+<li>SHA-1: benchmark van het hashcat.net-forum (hashcat v6.2.6)</li>
+<li>Argon2id: schatting, omdat er geen RTX 5090-benchmark is gepubliceerd</li>
 </ul>
 <h3>V: Waarom is Argon2id zo traag?</h3>
 <p><strong>Het is opzettelijk.</strong>. Argon2id is ontworpen om langzaam te zijn, geheugen-hard, en moeilijk te paralleliseren. Dit dwingt aanvallers om veel middelen te gebruiken.</p>
@@ -428,9 +428,9 @@ Combinator   : niet van toepassing (geen wachtwoordzin)</pre>
 <h2>Conclusie</h2>
 <p><strong>Time2Crack werkt in 3 onveranderlijke stappen</strong> :</p>
 <div class="code-block">
-<pre>1. ANALYSE       → Détecte patterns (dictionnaire, keyboard, etc.)
-2. RANG          → Estime tentatives nécessaires (7 attaques)
-3. TEMPS         → Convertit tentatives en secondes (GPU speeds)</pre>
+<pre>1. ANALYSE → herkent patronen (woordenboek, toetsenbord enz.)
+2. RANG    → schat het aantal pogingen (7 aanvallen)
+3. TIJD    → zet pogingen om in seconden (GPU-snelheden)</pre>
 </div>
 <p><strong>Kerninnovatie</strong> : Rigoreuze scheiding tussen rij (aanval) en tijd (GPU), waardoor:</p>
 <ul>
@@ -442,5 +442,5 @@ Combinator   : niet van toepassing (geen wachtwoordzin)</pre>
 <a class="back-to-top" href="how-time2crack-works.html#top">↑ Terug naar boven</a>
 </section>
 </main><footer id="site-footer">
-<small class="commit-info">Laatste: <span id="commit-date">2026-12-10 08:55:01</span> • <span id="commit-message">docs(how-it-works): exemple Tr0ub4dor&amp;3 ...</span></small>
+<small class="commit-info">Laatste: <span id="commit-date">2026-12-10 09:06:27</span> • <span id="commit-message">docs(how-it-works): erreurs de fond corr...</span></small>
 </footer><script src="../includes.js"></script></body></html>

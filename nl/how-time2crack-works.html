@@ -353,38 +353,39 @@ const best = Math.min(...Object.values(results).map(r =&gt; r.rank));
 <p>Dit is het wachtwoord uit de xkcd-strip ‘Password Strength’ (nr. 936), dezelfde die ‘correct horse battery staple’ beroemd maakte. Laten we kijken wat Time2Crack ermee doet:</p>
 <h3>Stap 1: Analyse</h3>
 <div class="code-block">
-<pre>• length : 11 caractères
-• charset : 94 caractères
-• entropy : ~72 bits
-• dictionaryWord : FALSE
-• commonPassword : FALSE
-• maskLike : TRUE
-• looksPassphrase : FALSE</pre>
+<pre>• lengte           : 11 tekens
+• tekenset         : 94 (hoofdletters, kleine letters, cijfers, symbolen)
+• basiswoord       : troubador (Tr0ub4dor met 0→o en 4→a)
+• achtervoegsel    : &amp;3
+• woordenboekwoord : ja → de hybride aanval is van toepassing
+• wachtwoordzin    : nee</pre>
 </div>
-<h3>Stap 2: Rangschatting</h3>
+<h3>Stap 2: Schatting van de rang (aantal pogingen)</h3>
 <div class="code-block">
-<pre>Brute Force  : 94^11 ≈ 5 × 10^21
-Dictionary   : ∞ (pas dans dictionnaire)
-Mask         : ≈ 1.4 trillion
-Markov       : ≈ 10 trillion
-PCFG         : ≈ 50 billion (GAGNANT)
-Combinator   : ∞</pre>
+<pre>Brute force  : 94^11 / 2 ≈ 2,5 × 10^21
+Hybride      : ≈ 2,7 × 10^8   ← snelste aanval
+Woordenboek  : niet van toepassing (exacte vorm niet in de lijst)
+PCFG         : niet van toepassing (structuur L2D1L2D1L3S1D1 te zeldzaam)
+Markov       : niet van toepassing (onwaarschijnlijke reeks)
+Masker       : niet van toepassing (cijfers midden tussen letters)
+Combinator   : niet van toepassing (geen wachtwoordzin)</pre>
 </div>
-<h3>Stap 3: Conversie naar tijd</h3>
+<h3>Stap 3: Omrekening naar tijd</h3>
 <div class="example-box">
-<h4>Resultaten voor 50 miljard pogingen</h4>
+<h4>Resultaten voor 2,7 × 10^8 pogingen (12 RTX 5090)</h4>
 <ul>
-<li><strong>MD5</strong> : 0,019 seconden</li>
-<li><strong>SHA-256</strong> 0,15 seconden</li>
-<li><strong>bcrypt</strong> 3,8 uur</li>
-<li><strong>Argon2id</strong> 1,6 jaar</li>
+<li><strong>MD5</strong> : 0,1 milliseconde</li>
+<li><strong>SHA-256</strong> : 0,8 milliseconde</li>
+<li><strong>bcrypt (kosten 5)</strong> : 73 seconden</li>
+<li><strong>Argon2id</strong> : 3 dagen</li>
 </ul>
 </div>
 <h3>Conclusie</h3>
 <ul>
-<li>• Veilig tegen bcrypt/Argon2id (uren → jaren)</li>
-<li></li>
-<li></li>
+<li>Letters vervangen door cijfers die erop lijken (0 voor o, 4 voor a) en een achtervoegsel toevoegen, horen bij de eerste regels die een hybride aanval probeert: ze remmen hem nauwelijks af.</li>
+<li>11 tekens van 4 soorten lijken sterk, maar de simpele berekening 94^11 misleidt: het gaat erom hoe voorspelbaar het wachtwoord is.</li>
+<li>Alleen een traag hash-algoritme levert tijd op: minder dan een milliseconde met MD5, ongeveer drie dagen met Argon2id.</li>
+<li>Dat is precies de les van xkcd: meerdere willekeurig gekozen gangbare woorden, zoals “correct horse battery staple”, houden veel langer stand.</li>
 </ul>
 </section>
 <section class="doc-section" id="faq">
@@ -441,5 +442,5 @@ Combinator   : ∞</pre>
 <a class="back-to-top" href="how-time2crack-works.html#top">↑ Terug naar boven</a>
 </section>
 </main><footer id="site-footer">
-<small class="commit-info">Laatste: <span id="commit-date">2026-12-10 08:15:01</span> • <span id="commit-message">Merge origin/codex-site-publish dans fea...</span></small>
+<small class="commit-info">Laatste: <span id="commit-date">2026-12-10 08:53:00</span> • <span id="commit-message">docs(how-it-works): exemple Tr0ub4dor&amp;3 ...</span></small>
 </footer><script src="../includes.js"></script></body></html>

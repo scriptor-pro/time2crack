@@ -353,38 +353,39 @@ const best = Math.min(...Object.values(results).map(r =&gt; r.rank));
 <p>É a senha da tira xkcd “Password Strength” (n.º 936), a mesma que tornou famosa “correct horse battery staple”. Vejamos o que o Time2Crack faz com ela:</p>
 <h3>Passo 1: Análise</h3>
 <div class="code-block">
-<pre>• length : 11 caractères
-• charset : 94 caractères
-• entropy : ~72 bits
-• dictionaryWord : FALSE
-• commonPassword : FALSE
-• maskLike : TRUE
-• looksPassphrase : FALSE</pre>
+<pre>• comprimento            : 11 caracteres
+• conjunto de caracteres : 94 (maiúsculas, minúsculas, dígitos, símbolos)
+• palavra base           : troubador (Tr0ub4dor com 0→o e 4→a)
+• sufixo                 : &amp;3
+• palavra do dicionário  : sim → o ataque híbrido se aplica
+• frase-passe            : não</pre>
 </div>
-<h3>Passo 2: Estimativa de classificação</h3>
+<h3>Passo 2: Estimativa do rank (número de tentativas)</h3>
 <div class="code-block">
-<pre>Brute Force  : 94^11 ≈ 5 × 10^21
-Dictionary   : ∞ (pas dans dictionnaire)
-Mask         : ≈ 1.4 trillion
-Markov       : ≈ 10 trillion
-PCFG         : ≈ 50 billion (GAGNANT)
-Combinator   : ∞</pre>
+<pre>Força bruta  : 94^11 / 2 ≈ 2,5 × 10^21
+Híbrido      : ≈ 2,7 × 10^8   ← ataque mais rápido
+Dicionário   : não aplicável (forma exata ausente da lista)
+PCFG         : não aplicável (estrutura L2D1L2D1L3S1D1 rara demais)
+Markov       : não aplicável (sequência improvável)
+Máscara      : não aplicável (dígitos no meio das letras)
+Combinador   : não aplicável (não é uma frase-passe)</pre>
 </div>
-<h3>Passo 3: Conversão para o Tempo</h3>
+<h3>Passo 3: Conversão em tempo</h3>
 <div class="example-box">
-<h4>Resultados para 50 bilhões de tentativas</h4>
+<h4>Resultados para 2,7 × 10^8 tentativas (12 RTX 5090)</h4>
 <ul>
-<li><strong>MD5</strong> : 0.019 segundos</li>
-<li><strong>SHA-256</strong> 0,15 segundos</li>
-<li><strong>bcrypt</strong> 6. 3 horas</li>
-<li><strong>Argon2id</strong> 1,6 anos</li>
+<li><strong>MD5</strong> : 0,1 milissegundo</li>
+<li><strong>SHA-256</strong> : 0,8 milissegundo</li>
+<li><strong>bcrypt (custo 5)</strong> : 73 segundos</li>
+<li><strong>Argon2id</strong> : 3 dias</li>
 </ul>
 </div>
 <h3>Conclusão</h3>
 <ul>
-<li>• Seguro contra bcrypt/Argon2id (horas → anos)</li>
-<li></li>
-<li></li>
+<li>Trocar letras por dígitos parecidos (0 por o, 4 por a) e acrescentar um sufixo estão entre as primeiras regras de um ataque híbrido: quase não o atrasam.</li>
+<li>11 caracteres de 4 tipos diferentes parecem fortes, mas o simples cálculo 94^11 engana: o que conta é o quanto a senha é previsível.</li>
+<li>Só um algoritmo de hash lento faz ganhar tempo: menos de um milissegundo com MD5, cerca de três dias com Argon2id.</li>
+<li>É a lição do xkcd: várias palavras comuns escolhidas ao acaso, como “correct horse battery staple”, resistem muito mais.</li>
 </ul>
 </section>
 <section class="doc-section" id="faq">
@@ -441,5 +442,5 @@ Combinator   : ∞</pre>
 <a class="back-to-top" href="how-time2crack-works.html#top">↑ Voltar ao topo</a>
 </section>
 </main><footer id="site-footer">
-<small class="commit-info">Último: <span id="commit-date">2026-12-10 08:15:01</span> • <span id="commit-message">Merge origin/codex-site-publish dans fea...</span></small>
+<small class="commit-info">Último: <span id="commit-date">2026-12-10 08:53:00</span> • <span id="commit-message">docs(how-it-works): exemple Tr0ub4dor&amp;3 ...</span></small>
 </footer><script src="../includes.js"></script></body></html>

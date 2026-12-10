@@ -353,38 +353,39 @@ const best = Math.min(...Object.values(results).map(r =&gt; r.rank));
 <p>Bu, “correct horse battery staple” ifadesini de ünlü yapan xkcd çizgi romanındaki (“Password Strength”, no. 936) şifredir. Time2Crack’in onunla ne yaptığına bakalım:</p>
 <h3>Adım 1: Analiz</h3>
 <div class="code-block">
-<pre>• length : 11 caractères
-• charset : 94 caractères
-• entropy : ~72 bits
-• dictionaryWord : FALSE
-• commonPassword : FALSE
-• maskLike : TRUE
-• looksPassphrase : FALSE</pre>
+<pre>• uzunluk         : 11 karakter
+• karakter kümesi : 94 (büyük ve küçük harfler, rakamlar, semboller)
+• temel kelime    : troubador (Tr0ub4dor, 0→o ve 4→a)
+• sonek           : &amp;3
+• sözlük kelimesi : evet → melez saldırı uygulanır
+• çok kelimeli    : hayır</pre>
 </div>
-<h3>Adım 2: Rank tahmini</h3>
+<h3>Adım 2: Sıra tahmini (deneme sayısı)</h3>
 <div class="code-block">
-<pre>Brute Force  : 94^11 ≈ 5 × 10^21
-Dictionary   : ∞ (pas dans dictionnaire)
-Mask         : ≈ 1.4 trillion
-Markov       : ≈ 10 trillion
-PCFG         : ≈ 50 billion (GAGNANT)
-Combinator   : ∞</pre>
+<pre>Kaba kuvvet : 94^11 / 2 ≈ 2,5 × 10^21
+Melez       : ≈ 2,7 × 10^8   ← en hızlı saldırı
+Sözlük      : uygulanamaz (tam biçim listede yok)
+PCFG        : uygulanamaz (L2D1L2D1L3S1D1 yapısı çok nadir)
+Markov      : uygulanamaz (olası olmayan dizi)
+Maske       : uygulanamaz (harflerin arasında rakamlar)
+Kombinator  : uygulanamaz (çok kelimeli bir parola değil)</pre>
 </div>
-<h3>Adım 3: Zamana Dönüşüm</h3>
+<h3>Adım 3: Süreye dönüştürme</h3>
 <div class="example-box">
-<h4>50 milyar deneme sonuçları</h4>
+<h4>2,7 × 10^8 deneme için sonuçlar (12 RTX 5090)</h4>
 <ul>
-<li><strong>MD5</strong> : 0.019 saniye</li>
-<li><strong>SHA-256</strong> 0.15 saniye</li>
-<li><strong>bcrypt</strong> 3.8 saat</li>
-<li><strong>Argon2id</strong> 1,6 yıl</li>
+<li><strong>MD5</strong> : 0,1 milisaniye</li>
+<li><strong>SHA-256</strong> : 0,8 milisaniye</li>
+<li><strong>bcrypt (maliyet 5)</strong> : 73 saniye</li>
+<li><strong>Argon2id</strong> : 3 gün</li>
 </ul>
 </div>
-<h3>Sonuç Sonuç Sonuç</h3>
+<h3>Sonuç</h3>
 <ul>
-<li>• Bcrypt/Argon2id'e karşı Güvenli (saatler → yıl)</li>
-<li></li>
-<li></li>
+<li>Harfleri onlara benzeyen rakamlarla değiştirmek (o yerine 0, a yerine 4) ve bir sonek eklemek, melez saldırının ilk denediği kurallar arasındadır: saldırıyı neredeyse hiç yavaşlatmaz.</li>
+<li>4 farklı türden 11 karakter güçlü görünür, ama basit 94^11 hesabı yanıltıcıdır: önemli olan parolanın ne kadar tahmin edilebilir olduğudur.</li>
+<li>Yalnızca yavaş bir karma algoritması zaman kazandırır: MD5 ile bir milisaniyeden az, Argon2id ile yaklaşık üç gün.</li>
+<li>xkcd’nin dersi de budur: “correct horse battery staple” gibi rastgele seçilmiş birkaç yaygın kelime çok daha uzun dayanır.</li>
 </ul>
 </section>
 <section class="doc-section" id="faq">
@@ -441,5 +442,5 @@ Combinator   : ∞</pre>
 <a class="back-to-top" href="how-time2crack-works.html#top">^ Back to top</a>
 </section>
 </main><footer id="site-footer">
-<small class="commit-info">Son: <span id="commit-date">2026-12-10 08:15:01</span> • • <span id="commit-message">Merge origin/codex-site-publish dans fea...</span></small>
+<small class="commit-info">Son: <span id="commit-date">2026-12-10 08:53:00</span> • • <span id="commit-message">docs(how-it-works): exemple Tr0ub4dor&amp;3 ...</span></small>
 </footer><script src="../includes.js"></script></body></html>

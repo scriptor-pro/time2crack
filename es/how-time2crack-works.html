@@ -349,42 +349,43 @@ const best = Math.min(...Object.values(results).map(r =&gt; r.rank));
 <p><strong>Educación</strong> : Incluso una contraseña "fuerte" se puede romper en milisegundos por un estado nacional!</p>
 </section>
 <section class="doc-section" id="example">
-<h2>Ejemplo concreto: Tr0ub4dor</h2>
+<h2>Ejemplo concreto: Tr0ub4dor&amp;3</h2>
 <p>Es la contraseña del cómic de xkcd «Password Strength» (n.º 936), el mismo que hizo famosa «correct horse battery staple». Veamos qué hace Time2Crack con ella:</p>
 <h3>Paso 1: Análisis</h3>
 <div class="code-block">
-<pre>• length : 11 caractères
-• charset : 94 caractères
-• entropy : ~72 bits
-• dictionaryWord : FALSE
-• commonPassword : FALSE
-• maskLike : TRUE
-• looksPassphrase : FALSE</pre>
+<pre>• longitud                : 11 caracteres
+• juego de caracteres     : 94 (mayúsculas, minúsculas, cifras, símbolos)
+• palabra base            : troubador (Tr0ub4dor con 0→o y 4→a)
+• sufijo                  : &amp;3
+• palabra del diccionario : sí → se aplica el ataque híbrido
+• frase de contraseña     : no</pre>
 </div>
-<h3>Paso 2: Estimaciones de Rank</h3>
+<h3>Paso 2: Estimación del rango (número de intentos)</h3>
 <div class="code-block">
-<pre>Brute Force  : 94^11 ≈ 5 × 10^21
-Dictionary   : ∞ (pas dans dictionnaire)
-Mask         : ≈ 1.4 trillion
-Markov       : ≈ 10 trillion
-PCFG         : ≈ 50 billion (GAGNANT)
-Combinator   : ∞</pre>
+<pre>Fuerza bruta : 94^11 / 2 ≈ 2,5 × 10^21
+Híbrido      : ≈ 2,7 × 10^8   ← ataque más rápido
+Diccionario  : no aplicable (la forma exacta no está en la lista)
+PCFG         : no aplicable (estructura L2D1L2D1L3S1D1 demasiado rara)
+Markov       : no aplicable (secuencia improbable)
+Máscara      : no aplicable (cifras en medio de las letras)
+Combinador   : no aplicable (no es una frase de contraseña)</pre>
 </div>
-<h3>Paso 3: Conversión al tiempo</h3>
+<h3>Paso 3: Conversión a tiempo</h3>
 <div class="example-box">
-<h4>Resultados para 50 mil millones de intentos</h4>
+<h4>Resultados para 2,7 × 10^8 intentos (12 RTX 5090)</h4>
 <ul>
-<li><strong>MD5</strong> : 0.019 segundos</li>
-<li><strong>SHA-256</strong> 0.15 segundos</li>
-<li><strong>bcrypt</strong> 3.8 horas</li>
-<li><strong>Argon2id</strong> 1,6 años</li>
+<li><strong>MD5</strong> : 0,1 milisegundos</li>
+<li><strong>SHA-256</strong> : 0,8 milisegundos</li>
+<li><strong>bcrypt (coste 5)</strong> : 73 segundos</li>
+<li><strong>Argon2id</strong> : 3 días</li>
 </ul>
 </div>
 <h3>Conclusión</h3>
 <ul>
-<li>• Caja fuerte contra bcrypt/Argon2id (horas → años)</li>
-<li></li>
-<li></li>
+<li>Sustituir letras por cifras parecidas (0 por o, 4 por a) y añadir un sufijo son de las primeras reglas que prueba un ataque híbrido: apenas lo frenan.</li>
+<li>11 caracteres de 4 tipos distintos parecen sólidos, pero el simple cálculo 94^11 engaña: lo que cuenta es lo predecible que es la contraseña.</li>
+<li>Solo un algoritmo de hash lento hace ganar tiempo: menos de un milisegundo con MD5, unos tres días con Argon2id.</li>
+<li>Es la lección de xkcd: varias palabras comunes elegidas al azar, como «correct horse battery staple», resisten mucho más.</li>
 </ul>
 </section>
 <section class="doc-section" id="faq">
@@ -441,5 +442,5 @@ Combinator   : ∞</pre>
 <a class="back-to-top" href="how-time2crack-works.html#top">↑ Volver arriba</a>
 </section>
 </main><footer id="site-footer">
-<small class="commit-info">Último: <span id="commit-date">2026-12-10 08:15:01</span> • <span id="commit-message">Merge origin/codex-site-publish dans fea...</span></small>
+<small class="commit-info">Último: <span id="commit-date">2026-12-10 08:53:00</span> • <span id="commit-message">docs(how-it-works): exemple Tr0ub4dor&amp;3 ...</span></small>
 </footer><script src="../includes.js"></script></body></html>
